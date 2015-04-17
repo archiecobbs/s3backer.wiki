@@ -1,5 +1,5 @@
 ```
-S3BACKER(1)                  BSD General Commands Manual                 S3BACKER(1)
+S3BACKER(1)                 BSD General Commands Manual                 S3BACKER(1)
 
 NAME
      s3backer -- FUSE-based single file backing store via Amazon S3
@@ -30,9 +30,9 @@ DESCRIPTION
 
      o   By not attempting to implement a complete filesystem, which is a complex
          undertaking and difficult to get right, s3backer can stay very lightweight
-         and simple. Only three HTTP operations are used: GET, PUT, and DELETE.  All
-         of the experience and knowledge about how to properly implement filesystems
-         that already exists can be reused.
+         and simple. Only three HTTP operations are used: GET, PUT, and DELETE.
+         All of the experience and knowledge about how to properly implement
+         filesystems that already exists can be reused.
 
      o   By utilizing existing filesystems, you get full UNIX filesystem semantics.
          Subtle bugs or missing functionality relating to hard links, extended
@@ -40,7 +40,8 @@ DESCRIPTION
 
      o   The gap between normal filesystem semantics and Amazon S3 ``eventual con-
          sistency'' is more easily and simply solved when one can interpret S3
-         objects as simple device blocks rather than filesystem objects (see below).
+         objects as simple device blocks rather than filesystem objects (see
+         below).
 
      o   When storing your data on Amazon S3 servers, which are not under your con-
          trol, the ability to encrypt and authenticate data becomes a critical
@@ -50,35 +51,36 @@ DESCRIPTION
 
      o   Since S3 data is accessed over the network, local caching is also very
          important for performance reasons.  Since s3backer presents the equivalent
-         of a virtual hard disk to the kernel, most of the filesystem caching can be
-         done where it should be: in the kernel, via the kernel's page cache.  How-
-         ever s3backer also includes its own internal block cache for increased per-
-         formance, using asynchronous worker threads to take advantage of the paral-
-         lelism inherent in the network.
+         of a virtual hard disk to the kernel, most of the filesystem caching can
+         be done where it should be: in the kernel, via the kernel's page cache.
+         However s3backer also includes its own internal block cache for increased
+         performance, using asynchronous worker threads to take advantage of the
+         parallelism inherent in the network.
 
    Consistency Guarantees
      Amazon S3 makes relatively weak guarantees relating to the timing and consis-
      tency of reads vs. writes (collectively known as ``eventual consistency'').
-     s3backer includes logic and configuration parameters to work around these limi-
-     tations, allowing the user to guarantee consistency to whatever level desired,
-     up to and including 100% detection and avoidance of incorrect data.  These are:
+     s3backer includes logic and configuration parameters to work around these lim-
+     itations, allowing the user to guarantee consistency to whatever level
+     desired, up to and including 100% detection and avoidance of incorrect data.
+     These are:
 
      1.  s3backer enforces a minimum delay between consecutive PUT or DELETE opera-
-         tions on the same block.  This ensures that Amazon S3 doesn't receive these
-         operations out of order.
+         tions on the same block.  This ensures that Amazon S3 doesn't receive
+         these operations out of order.
 
      2.  s3backer maintains an internal block MD5 checksum cache, which enables
          automatic detection and rejection of `stale' blocks returned by GET opera-
          tions.
 
-     This logic is configured by the following command line options: --md5CacheSize,
-     --md5CacheTime, and --minWriteDelay.
+     This logic is configured by the following command line options:
+     --md5CacheSize, --md5CacheTime, and --minWriteDelay.
 
    Zeroed Block Optimization
-     As a simple optimization, s3backer does not store blocks containing all zeroes;
-     instead, they are simply deleted.  Conversely, reads of non-existent blocks
-     will contain all zeroes.  In other words, the backed file is always maximally
-     sparse.
+     As a simple optimization, s3backer does not store blocks containing all
+     zeroes; instead, they are simply deleted.  Conversely, reads of non-existent
+     blocks will contain all zeroes.  In other words, the backed file is always
+     maximally sparse.
 
      As a result, blocks do not need to be created before being used and no special
      initialization is necessary when creating a new filesystem.
@@ -88,9 +90,9 @@ DESCRIPTION
 
    File and Block Size Auto-Detection
      As a convenience, whenever the first block of the backed file is written,
-     s3backer includes as meta-data (in the ``x-amz-meta-s3backer-filesize'' header)
-     the total size of the file.  Along with the size of the block itself, this
-     value can be checked and/or auto-detected later when the filesystem is
+     s3backer includes as meta-data (in the ``x-amz-meta-s3backer-filesize''
+     header) the total size of the file.  Along with the size of the block itself,
+     this value can be checked and/or auto-detected later when the filesystem is
      remounted, eliminating the need for the --blockSize or --size flags to be
      explicitly provided and avoiding accidental mis-interpretation of an existing
      filesystem.
@@ -102,38 +104,38 @@ DESCRIPTION
      tual consistency''.  The block cache is a traditional cache containing cached
      data blocks.  When full, clean blocks are evicted as necessary in LRU order.
 
-     Reads of cached blocks will return immediately with no network traffic.  Writes
-     to the cache also return immediately and trigger an asynchronous write opera-
-     tion to the network via a separate worker thread.  Because the kernel typically
-     writes blocks through FUSE filesystems one at a time, performing writes asyn-
-     chronously allows s3backer to take advantage of the parallelism inherent in the
-     network, vastly improving write performance.
+     Reads of cached blocks will return immediately with no network traffic.
+     Writes to the cache also return immediately and trigger an asynchronous write
+     operation to the network via a separate worker thread.  Because the kernel
+     typically writes blocks through FUSE filesystems one at a time, performing
+     writes asynchronously allows s3backer to take advantage of the parallelism
+     inherent in the network, vastly improving write performance.
 
      The block cache can be configured to store the cached data in a local file
      instead of in memory.  This permits larger cache sizes and allows s3backer to
-     reload cached data after a restart.  Reloaded data is verified via MD5 checksum
-     with Amazon S3 before reuse.
+     reload cached data after a restart.  Reloaded data is verified via MD5 check-
+     sum with Amazon S3 before reuse.
 
      The block cache is configured by the following command line options:
-     --blockCacheFile, --blockCacheMaxDirty, --blockCacheNoVerify, --blockCacheSize,
-     --blockCacheSync, --blockCacheThreads, --blockCacheTimeout, and
-     --blockCacheWriteDelay.
+     --blockCacheFile, --blockCacheMaxDirty, --blockCacheNoVerify,
+     --blockCacheSize, --blockCacheSync, --blockCacheThreads, --blockCacheTimeout,
+     and --blockCacheWriteDelay.
 
    Read Ahead
      s3backer implements a simple read-ahead algorithm in the block cache.  When a
-     configurable number of blocks are read in order, block cache worker threads are
-     awoken to begin reading subsequent blocks into the block cache.  Read ahead
-     continues as long as the kernel continues reading blocks sequentially.  The
-     kernel typically requests blocks one at a time, so having multiple worker
-     threads already reading the next few blocks improves read performance by taking
-     advantage of the parallelism inherent in the network.
+     configurable number of blocks are read in order, block cache worker threads
+     are awoken to begin reading subsequent blocks into the block cache.  Read
+     ahead continues as long as the kernel continues reading blocks sequentially.
+     The kernel typically requests blocks one at a time, so having multiple worker
+     threads already reading the next few blocks improves read performance by tak-
+     ing advantage of the parallelism inherent in the network.
 
      Note that the kernel implements a read ahead algorithm as well; its behavior
      should be taken into consideration.  By default, s3backer passes the -o
      max_readahead=0 option to FUSE.
 
-     Read ahead is configured by the --readAhead and --readAheadTrigger command line
-     options.
+     Read ahead is configured by the --readAhead and --readAheadTrigger command
+     line options.
 
    Encryption and Authentication
      s3backer supports encryption via the --encrypt, --password, and --passwordFile
@@ -163,14 +165,15 @@ DESCRIPTION
 
    Simultaneous Mounts
      Although it functions over the network, the s3backer filesystem is not a dis-
-     tributed filesystem and does not support simultaneous read/write mounts.  (This
-     is not something you would normally do with a hard-disk partition either.)  As
-     a safety measure, s3backer attempts to detect this situation using an 'already
-     mounted' flag in the data store, and will fail to start if it does.
+     tributed filesystem and does not support simultaneous read/write mounts.
+     (This is not something you would normally do with a hard-disk partition
+     either.)  As a safety measure, s3backer attempts to detect this situation
+     using an 'already mounted' flag in the data store, and will fail to start if
+     it does.
 
      This detection may produce a false positive if a former s3backer process was
-     not shutdown cleanly; if so, the --reset-mounted-flag flag can be used to reset
-     the 'already mounted' flag.  But see also BUGS below.
+     not shutdown cleanly; if so, the --reset-mounted-flag flag can be used to
+     reset the 'already mounted' flag.  But see also BUGS below.
 
    Statistics File
      s3backer populates the filesystem with a human-readable statistics file.  See
@@ -190,9 +193,9 @@ OPTIONS
              Specify a file containing `accessID:accessKey' pairs, one per-line.
              Blank lines and lines beginning with a `#' are ignored.  If no
              --accessKey is specified, this file will be searched for the entry
-             matching the access ID specified via --accessId; if neither --accessKey
-             nor --accessId is specified, the first entry in this file will be used.
-             Default value is $HOME/.s3backer_passwd.
+             matching the access ID specified via --accessId; if neither
+             --accessKey nor --accessId is specified, the first entry in this file
+             will be used.  Default value is $HOME/.s3backer_passwd.
 
      --accessId=ID
              Specify Amazon S3 access ID.  Specify an empty string to force no
@@ -219,9 +222,9 @@ OPTIONS
              specified IAM role to s3backer when running on an Amazon EC2 instance.
 
      --authVersion=TYPE
-             Specify how to authenticate requests. There are two supported authenti-
-             cation methods: aws2 is the original AWS authentication scheme.  aws4
-             is the newer, recommended authentication scheme.
+             Specify how to authenticate requests. There are two supported authen-
+             tication methods: aws2 is the original AWS authentication scheme.
+             aws4 is the newer, recommended authentication scheme.
 
              aws4 is the default setting starting in version 1.4, and is required
              for certain non-US regions, while aws2 may still be required by some
@@ -245,10 +248,10 @@ OPTIONS
              file will not reorder writes across calls to fsync(2).
 
              If an existing cache is used but was created with a different size,
-             s3backer will automatically expand or shrink the file at startup.  When
-             shrinking, blocks that don't fit in the new, smaller cache are dis-
-             carded.  This process also compacts the cache file to the extent possi-
-             ble.
+             s3backer will automatically expand or shrink the file at startup.
+             When shrinking, blocks that don't fit in the new, smaller cache are
+             discarded.  This process also compacts the cache file to the extent
+             possible.
 
              In any case, only clean cache blocks are recoverable after a restart.
              This means a system crash will cause dirty blocks in the cache to be
@@ -264,19 +267,19 @@ OPTIONS
              impossible for s3backer to detect.
 
      --blockCacheMaxDirty=NUM
-             Specify a limit on the number of dirty blocks in the block cache.  When
-             this limit is reached, subsequent write attempts will block until an
-             existing dirty block is successfully written (and therefore becomes no
-             longer dirty).  This flag limits the amount of inconsistency there can
-             be with respect to the underlying S3 data store.
+             Specify a limit on the number of dirty blocks in the block cache.
+             When this limit is reached, subsequent write attempts will block until
+             an existing dirty block is successfully written (and therefore becomes
+             no longer dirty).  This flag limits the amount of inconsistency there
+             can be with respect to the underlying S3 data store.
 
              The default value is zero, which means no limit.
 
      --blockCacheNoVerify
              Disable the MD5 verification of blocks loaded from a cache file speci-
-             fied via --blockCacheFile.  Using this flag is dangerous; use only when
-             you are sure the cached file is uncorrupted and the data it contains is
-             up to date.
+             fied via --blockCacheFile.  Using this flag is dangerous; use only
+             when you are sure the cached file is uncorrupted and the data it con-
+             tains is up to date.
 
      --blockCacheSize=SIZE
              Specify the block cache size (in number of blocks).  Each entry in the
@@ -285,17 +288,17 @@ OPTIONS
 
      --blockCacheThreads=NUM
              Set the size of the thread pool associated with the block cache (if
-             enabled).  This bounds the number of simultaneous writes that can occur
-             to the network.  Default value is 20.
+             enabled).  This bounds the number of simultaneous writes that can
+             occur to the network.  Default value is 20.
 
      --blockCacheTimeout=MILLIS
              Specify the maximum time a clean entry can remain in the block cache
              before it will be forcibly evicted and its associated memory freed.  A
              value of zero means there is no timeout; in this case, the number of
-             entries in the block cache will never decrease, eventually reaching the
-             maximum size configured by --blockCacheSize and staying there.  Config-
-             ure a non-zero value if the memory usage of the block cache is a con-
-             cern.  Default value is zero (no timeout).
+             entries in the block cache will never decrease, eventually reaching
+             the maximum size configured by --blockCacheSize and staying there.
+             Configure a non-zero value if the memory usage of the block cache is a
+             concern.  Default value is zero (no timeout).
 
      --blockCacheWriteDelay=MILLIS
              Specify the maximum time a dirty block can remain in the block cache
@@ -307,12 +310,12 @@ OPTIONS
              with the underlying S3 data store.  Default value is 250 milliseconds.
 
      --blockCacheSync
-             Forces synchronous writes in the block cache layer.  Instead of return-
-             ing immediately and scheduling the actual write to operation happen
-             later, write requests will not return until the write has completed.
-             This flag is a stricter requirement than --blockCacheWriteDelay=0,
-             which merely causes the writes to be initiated as soon as possible (but
-             still after the write request returns).
+             Forces synchronous writes in the block cache layer.  Instead of
+             returning immediately and scheduling the actual write to operation
+             happen later, write requests will not return until the write has com-
+             pleted.  This flag is a stricter requirement than
+             --blockCacheWriteDelay=0, which merely causes the writes to be initi-
+             ated as soon as possible (but still after the write request returns).
 
              This flag requires --blockCacheWriteDelay to be zero.  Using this flag
              is likely to drastically reduce write performance.
@@ -325,17 +328,17 @@ OPTIONS
              s3backer supports partial block operations, though this forces a read
              before each write; use of the block cache and proper alignment of the
              s3backer block size with the intended use (e.g., the block size of the
-             `upper' filesystem) will help minimize the extra reads.  Note that even
-             when filesystems are configured for large block sizes, the kernel will
-             often still write page-sized blocks.
+             `upper' filesystem) will help minimize the extra reads.  Note that
+             even when filesystems are configured for large block sizes, the kernel
+             will often still write page-sized blocks.
 
              s3backer will attempt to auto-detect the block size by reading block
              number zero at startup.  If this option is not specified, the auto-
-             detected value will be used.  If this option is specified but disagrees
-             with the auto-detected value, s3backer will exit with an error unless
-             --force is also given.  If auto-detection fails because block number
-             zero does not exist, and this option is not specified, then the default
-             value of 4K (4096) is used.
+             detected value will be used.  If this option is specified but dis-
+             agrees with the auto-detected value, s3backer will exit with an error
+             unless --force is also given.  If auto-detection fails because block
+             number zero does not exist, and this option is not specified, then the
+             default value of 4K (4096) is used.
 
      --cacert=FILE
              Specify SSL certificate file to be used when verifying the remote
@@ -347,9 +350,9 @@ OPTIONS
              result in less network traffic (in both directions) and lower storage
              costs.
 
-             The compression level is optional; if given, it must be between 1 (fast
-             compression) and 9 (most compression), inclusive.  If omitted, the
-             default compression level is used.
+             The compression level is optional; if given, it must be between 1
+             (fast compression) and 9 (most compression), inclusive.  If omitted,
+             the default compression level is used.
 
              This flag only enables compression of newly written blocks; decompres-
              sion is always enabled and applied when appropriate.  Therefore, it is
@@ -360,8 +363,8 @@ OPTIONS
              may also specify --compress=LEVEL to set a non-default compression
              level.
 
-             When using an encrypted upper layer filesystem, this flag adds no value
-             because the data will not be compressible.
+             When using an encrypted upper layer filesystem, this flag adds no
+             value because the data will not be compressible.
 
      --directIO
              Disable kernel caching of the backed file.  This will force the kernel
@@ -378,8 +381,8 @@ OPTIONS
 
      --encrypt[=CIPHER]
              Enable encryption and authentication of block data.  See your OpenSSL
-             documentation for a list of supported ciphers; the default if no cipher
-             is specified is AES-128 CBC.
+             documentation for a list of supported ciphers; the default if no
+             cipher is specified is AES-128 CBC.
 
              The encryption password may be supplied via one of --password or
              --passwordFile.  If neither flag is given, s3backer will ask for the
@@ -387,13 +390,14 @@ OPTIONS
 
              Note: the actual key used is derived by hashing the password, the
              bucket name, the prefix name (if any), and the block number.  There-
-             fore, encrypted data cannot be ported to different buckets or prefixes.
+             fore, encrypted data cannot be ported to different buckets or pre-
+             fixes.
 
              This flag implies --compress.
 
      --erase
-             Completely erase the file system by deleting all non-zero blocks, clear
-             the 'already mounted' flag, and then exit.  User confirmation is
+             Completely erase the file system by deleting all non-zero blocks,
+             clear the 'already mounted' flag, and then exit.  User confirmation is
              required unless the --force flag is also given.  Note, no simultaneous
              mount detection is performed in this case.
 
@@ -410,10 +414,10 @@ OPTIONS
 
      --force
              Proceed even if the value specified by --blockSize or --size disagrees
-             with the auto-detected value, or s3backer detects that another s3backer
-             instance is still mounted on top of the same S3 bucket (and prefix).
-             In any of these cases, proceeding will lead to corrupted data, so the
-             --force flag should be avoided for normal use.
+             with the auto-detected value, or s3backer detects that another
+             s3backer instance is still mounted on top of the same S3 bucket (and
+             prefix).  In any of these cases, proceeding will lead to corrupted
+             data, so the --force flag should be avoided for normal use.
 
              The simultaneous mount detection can produce a false positive when a
              previous s3backer instance was not shut down cleanly.  In this case,
@@ -429,38 +433,39 @@ OPTIONS
      --initialRetryPause=MILLIS
              Specify the initial pause time in milliseconds before the first retry
              attempt after failed HTTP operations.  Failures include network fail-
-             ures and timeouts, HTTP errors, and reads of stale data (i.e., MD5 mis-
-             match); s3backer will make multiple retry attempts using an exponential
-             backoff algorithm, starting with this initial retry pause time.
-             Default value is 200ms.  See also --maxRetryPause.
+             ures and timeouts, HTTP errors, and reads of stale data (i.e., MD5
+             mismatch); s3backer will make multiple retry attempts using an expo-
+             nential backoff algorithm, starting with this initial retry pause
+             time.  Default value is 200ms.  See also --maxRetryPause.
 
      --insecure
-             Do not verify the remote server's identity when operating over SSL con-
-             nections.  Equivalent to the --insecure flag documented in curl(1).
+             Do not verify the remote server's identity when operating over SSL
+             connections.  Equivalent to the --insecure flag documented in curl(1).
 
      --keyLength
              Override the length of the generated block encryption key.
 
-             Versions of s3backer prior to 1.3.6 contained a bug where the length of
-             the generated encryption key was fixed but system-dependent, causing it
-             to be possibly incompatible on different systems for some ciphers.  In
-             version 1.3.6, this bug was corrected; however, in some cases this
-             changed the generated key length, making the encryption no longer com-
-             patible with previously written data.  This flag can be used to force
-             the older, fixed key length.  The value you want to use is whatever is
-             defined for EVP_MAX_KEY_LENGTH on your system, typically 64.
+             Versions of s3backer prior to 1.3.6 contained a bug where the length
+             of the generated encryption key was fixed but system-dependent, caus-
+             ing it to be possibly incompatible on different systems for some
+             ciphers.  In version 1.3.6, this bug was corrected; however, in some
+             cases this changed the generated key length, making the encryption no
+             longer compatible with previously written data.  This flag can be used
+             to force the older, fixed key length.  The value you want to use is
+             whatever is defined for EVP_MAX_KEY_LENGTH on your system, typically
+             64.
 
-             It is an error to specify a value smaller than the cipher's natural key
-             length; however, a value of zero is allowed and is equivalent to not
-             specifying anything.
+             It is an error to specify a value smaller than the cipher's natural
+             key length; however, a value of zero is allowed and is equivalent to
+             not specifying anything.
 
      --listBlocks
              Perform a query at startup to determine which blocks already exist.
              This enables optimizations whereby, for each block that does not yet
-             exist, reads return zeroes and zeroed writes are omitted, thereby elim-
-             inating any network access.  This flag is useful when creating a new
-             backed file, or any time it is expected that a large number of zeroed
-             blocks will be read or written, such as when initializing a new
+             exist, reads return zeroes and zeroed writes are omitted, thereby
+             eliminating any network access.  This flag is useful when creating a
+             new backed file, or any time it is expected that a large number of
+             zeroed blocks will be read or written, such as when initializing a new
              filesystem.
 
              This flag will slow down startup in direct proportion to the number of
@@ -487,8 +492,8 @@ OPTIONS
              data (i.e., MD5 mismatch); s3backer will make multiple retry attempts
              using an exponential backoff algorithm, up to this maximum total retry
              pause time.  This value does not include the time it takes to perform
-             the HTTP operations themselves (use --timeout for that).  Default value
-             is 30000 (30 seconds).  See also --initialRetryPause.
+             the HTTP operations themselves (use --timeout for that).  Default
+             value is 30000 (30 seconds).  See also --initialRetryPause.
 
      --minWriteDelay=MILLIS
              Specify a minimum time in milliseconds between the successful comple-
@@ -520,19 +525,19 @@ OPTIONS
              --md5CacheSize is set to zero (MD5 cache disabled).  Default value is
              10 seconds.
 
-             The MD5 checksum cache is not persisted across restarts.  Therefore, to
-             ensure the same eventual consistency protection while s3backer is not
-             running, you must delay at least --md5CacheTime milliseconds between
-             stopping and restarting s3backer.
+             The MD5 checksum cache is not persisted across restarts.  Therefore,
+             to ensure the same eventual consistency protection while s3backer is
+             not running, you must delay at least --md5CacheTime milliseconds
+             between stopping and restarting s3backer.
 
      --noAutoDetect
-             Disable block and file size auto-detection at startup.  If this flag is
-             given, then the block size defaults to 4096 and the --size flag is
+             Disable block and file size auto-detection at startup.  If this flag
+             is given, then the block size defaults to 4096 and the --size flag is
              required.
 
      --password=PASSWORD
-             Supply the password for encryption and authentication as a command-line
-             parameter.
+             Supply the password for encryption and authentication as a command-
+             line parameter.
 
      --passwordFile=FILE
              Read the password for encryption and authentication from (the first
@@ -540,8 +545,8 @@ OPTIONS
 
      --prefix=STRING
              Specify a prefix to prepend to the resource names within bucket that
-             identify each block.  By using different prefixes, multiple independent
-             s3backer disks can live in the same S3 bucket.
+             identify each block.  By using different prefixes, multiple indepen-
+             dent s3backer disks can live in the same S3 bucket.
 
              The default prefix is the empty string.
 
@@ -549,17 +554,17 @@ OPTIONS
              Suppress progress output during initial startup.
 
      --readAhead=NUM
-             Configure the number of blocks of read ahead.  This determines how many
-             blocks will be read into the block cache ahead of the last block read
-             by the kernel when read ahead is active.  This option has no effect if
-             the block cache is disabled.  Default value is 4.
+             Configure the number of blocks of read ahead.  This determines how
+             many blocks will be read into the block cache ahead of the last block
+             read by the kernel when read ahead is active.  This option has no
+             effect if the block cache is disabled.  Default value is 4.
 
      --readAheadTrigger=NUM
              Configure the number of blocks that must be read consecutively before
-             the read ahead algorithm is triggered.  Once triggered, read ahead will
-             continue as long as the kernel continues reading blocks sequentially.
-             This option has no effect if the block cache is disabled.  Default
-             value is 2.
+             the read ahead algorithm is triggered.  Once triggered, read ahead
+             will continue as long as the kernel continues reading blocks sequen-
+             tially.  This option has no effect if the block cache is disabled.
+             Default value is 2.
 
      --readOnly
              Assume the filesystem is going to be mounted read-only, and return
@@ -575,9 +580,9 @@ OPTIONS
              Reset the 'already mounted' flag on the underlying S3 data store.
 
              s3backer detects simultaneous mounts by checking a special flag.  If a
-             previous invocation of s3backer was not shut down cleanly, the flag may
-             not have been cleared.  Running s3backer --erase will clear it manu-
-             ally.  But see also BUGS below.
+             previous invocation of s3backer was not shut down cleanly, the flag
+             may not have been cleared.  Running s3backer --erase will clear it
+             manually.  But see also BUGS below.
 
      --rrs   When writing blocks, specify Reduced Redundancy Storage.
 
@@ -586,10 +591,10 @@ OPTIONS
              filesystem.  The size may have an optional suffix 'K' for kilobytes,
              'M' for megabytes, 'G' for gigabytes, 'T' for terabytes, 'E' for
              exabytes, 'Z' for zettabytes, or 'Y' for yottabytes.  s3backer will
-             attempt to auto-detect the block size by reading block number zero.  If
-             this option is not specified, the auto-detected value will be used.  If
-             this option is specified but disagrees with the auto-detected value,
-             s3backer will exit with an error unless --force is also given.
+             attempt to auto-detect the block size by reading block number zero.
+             If this option is not specified, the auto-detected value will be used.
+             If this option is specified but disagrees with the auto-detected
+             value, s3backer will exit with an error unless --force is also given.
 
      --ssl   Equivalent to --baseURL https://s3.amazonaws.com/
 
@@ -627,16 +632,16 @@ OPTIONS
              required for buckets defined outside of the US region.  This flag is
              automatically set when the --region flag is used.
 
-     In addition, s3backer accepts all of the generic FUSE options as well.  Here is
-     a partial list:
+     In addition, s3backer accepts all of the generic FUSE options as well.  Here
+     is a partial list:
 
      -o uid=UID
              Override the user ID of the backed file, which defaults to the current
              user ID.
 
      -o gid=GID
-             Override the group ID of the backed file, which defaults to the current
-             group ID.
+             Override the group ID of the backed file, which defaults to the cur-
+             rent group ID.
 
      -o sync_read
              Do synchronous reads.
@@ -694,13 +699,13 @@ BUGS
      plete successfully before s3backer has finished writing back all dirty blocks.
      Therefore, when using the block cache, attempts to remount the same bucket and
      prefix may fail with an 'already mounted' error while the former s3backer
-     process finishes flusing its cache.  Before assuming a false positive and using
-     --reset-mounted-flag, ensure that any previous s3backer process attached to the
-     same bucket and prefix has exited.  See issue #40 for details.
+     process finishes flusing its cache.  Before assuming a false positive and
+     using --reset-mounted-flag, ensure that any previous s3backer process attached
+     to the same bucket and prefix has exited.  See issue #40 for details.
 
      For cache space efficiency, s3backer uses 32 bit values to index individual
-     blocks.  Therefore, the block size must be increased beyond the default 4K when
-     very large filesystems (greater than 16 terabytes) are created.
+     blocks.  Therefore, the block size must be increased beyond the default 4K
+     when very large filesystems (greater than 16 terabytes) are created.
 
      s3backer should really be implemented as a device rather than a filesystem.
      However, this would require writing a kernel module instead of a simple user-
@@ -710,9 +715,9 @@ BUGS
 
      On Mac OS X, the kernel imposes its own timeout (600 seconds) on FUSE opera-
      tions, and automatically unmounts the filesystem when this limit is reached.
-     This can happen when a combination of --maxRetryPause and/or --timeout settings
-     allow HTTP retries to take longer than this value.  A warning is emitted on
-     startup in this case.
+     This can happen when a combination of --maxRetryPause and/or --timeout set-
+     tings allow HTTP retries to take longer than this value.  A warning is emitted
+     on startup in this case.
 
      Filesystem size is limited by the maximum allowable size of a single file.
 
@@ -723,5 +728,5 @@ BUGS
 AUTHOR
      Archie L. Cobbs <archie@dellroad.org>
 
-BSD                               September 7, 2009                              BSD
+BSD                              September 7, 2009                              BSD
 ```
