@@ -74,6 +74,6 @@ In normal operation **s3backer** will log via `syslog(3)`.  When run with the `-
 
 **[Try it out!](RunningTheDemo.md)** No Amazon S3 account is required.
 
-See the [ManPage](ManPage.md) for further documentation and the [CHANGES](http://s3backer.googlecode.com/svn/trunk/CHANGES) file for release notes.
+See the [ManPage](ManPage.md) for further documentation and the [CHANGES](https://github.com/archiecobbs/s3backer/blob/master/CHANGES) file for release notes.
 
 Join the [s3backer-devel](http://groups.google.com/group/s3backer-devel) group to participate in discussion and development of **s3backer**.
