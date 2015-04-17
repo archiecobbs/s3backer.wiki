@@ -1,6 +1,6 @@
 #!/bin/sh
 
-NCOLS="80"
+NCOLS="84"
 
 cat << "xxEOFxx"
 ```
