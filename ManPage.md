@@ -1,4 +1,3 @@
-
 ```
 S3BACKER(1)                          BSD General Commands Manual                         S3BACKER(1)
 
@@ -185,6 +184,22 @@ OPTIONS
              Specify the Amazon S3 access privilege ACL type for newly written blocks.  The value
              must be one of `private', `public-read', `public-read-write', or `authenticated-read'.
              Default is `private'.
+
+     --accessEC2IAM=ROLE
+             Download access credentials and security token in JSON document form from
+             http://169.254.169.254/latest/meta-data/iam/security-credentials/ROLE every five min-
+             utes.
+
+             This option allows S3 credentials to be provided automatically via the specified IAM
+             role to s3backer when running on an Amazon EC2 instance.
+
+     --authVersion=TYPE
+             Specify how to authenticate requests. There are two supported authentication methods:
+             aws2 is the original AWS authentication scheme.  aws4 is the newer, recommended authen-
+             tication scheme.
+
+             aws4 is the default setting starting in version 1.4, and is required for certain non-US
+             regions, while aws2 may still be required by some non-Amazon S3 providers.
 
      --baseURL=URL
              Specify the base URL, which must end in a forward slash. Default is `http://s3.amazon-
@@ -487,6 +502,10 @@ OPTIONS
              any attempt to write.  This flag also changes the default mode of the backed file from
              0600 to 0400 and disables the MD5 checksum cache.
 
+     --region=REGION
+             Specify an AWS region.  This flag changes the default base URL to include the region
+             name and automatically sets the --vhost flag.
+
      --reset-mounted-flag
              Reset the 'already mounted' flag on the underlying S3 data store.
 
@@ -531,13 +550,13 @@ OPTIONS
              Output version and exit.
 
      --vhost
-             Use virtual hosted style requests.  For example, this will cause s3backer to use the
+             Force virtual hosted style requests.  For example, this will cause s3backer to use the
              URL http://mybucket.s3.amazonaws.com/path/uri instead of
              http://s3.amazonaws.com/mybucket/path/uri.
 
              This flag is required when S3 buckets have been created with location constraints (for
              example `EU buckets').  Put another way, this flag is required for buckets defined out-
-             side of the US region.
+             side of the US region.  This flag is automatically set when the --region flag is used.
 
      In addition, s3backer accepts all of the generic FUSE options as well.  Here is a partial list:
 
@@ -582,7 +601,8 @@ FILES
 SEE ALSO
      curl(1), losetup(8), mount(8), umount(8), fusermount(8).
 
-     s3backer: FUSE-based single file backing store via Amazon S3, http://s3backer.googlecode.com/.
+     s3backer: FUSE-based single file backing store via Amazon S3,
+     https://github.com/archiecobbs/s3backer.
 
      Amazon Simple Storage Service (Amazon S3), http://aws.amazon.com/s3.
 
@@ -590,6 +610,8 @@ SEE ALSO
 
      MacFUSE: A User-Space File System Implementation Mechanism for Mac OS X,
      http://code.google.com/p/macfuse/.
+
+     FUSE for OS X, https://osxfuse.github.io/.
 
      Google Search for `linux page cache', http://www.google.com/search?q=linux+page+cache.
 
