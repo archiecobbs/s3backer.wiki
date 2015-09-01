@@ -79,7 +79,7 @@ The worker threads also perform read ahead, again in parallel with the kernel's 
 
 The block cache lives in **s3backer**'s normal heap memory, and so is eligible for being swapped out to disk. Obviously, it can't be greater than 4GB on 32 bit machines, but on 64 bit machines it can potentially be huge (as long as you have enough memory and/or swap to back it).
 
-Note: in version 1.3.0, **s3backer** adds support for storing the block cache in a local disk file. This allows **s3backer** to retain its cache across restarts. See the [ManPage](ManPage.md) for details.
+Note: in version 1.3.0, **s3backer** adds support for storing the block cache in a local disk file. This allows **s3backer** to retain its cache across restarts. See the [ManPage](https://github.com/archiecobbs/s3backer/wiki/ManPage) for details.
 
 **s3backer MD5 Cache**
 
@@ -98,7 +98,7 @@ Only non-zero blocks that have been written to Amazon S3 will actually exist (an
 
 Well, that's true to a first approximation. In reality, a couple of factors can cause you to pay for storage when you don't need to. First, when you delete files in a filesystem, the filesystem does not zero out the no-longer used blocks. Instead, it just unreferences them and leaves them as they are.
 
-But wait! Thanks to the inevitable march of progress in the Linux kernel, this problem can now be solved neatly with the help of `fallocate()` and **s3backer** >= 1.3.4. For more information including important filesystem and version requirements, see the [UnsedBlockDeletion](UnsedBlockDeletion.md) wiki page.
+But wait! Thanks to the inevitable march of progress in the Linux kernel, this problem can now be solved neatly with the help of `fallocate()` and **s3backer** >= 1.3.4. For more information including important filesystem and version requirements, see the [UnsedBlockDeletion](https://github.com/archiecobbs/s3backer/wiki/UnsedBlockDeletion) wiki page.
 
 If you can't take advantage of `fallocate`, there are tools for various filesystems that allow you to zero out these unused blocks. For example, the [zerofree](http://intgat.tigress.co.uk/rmy/uml/index.html) utility works with ext2/ext3 filesystems. For more information about ext2 block allocation, see [this link](http://www.linux-security.cn/ebooks/ulk3-html/0596005652/understandlk-CHP-18-SECT-6.html).
 
@@ -118,7 +118,7 @@ Note that it's not necessarily the case that you will have more S3 objects than 
 
 Another thing to remember: larger block sizes take longer to transfer. Depending on the speed of your Internet connection, you may need to specify a longer `--timeout` than the default, which is 30 seconds. This is especially true if all of the block cache threads reading or writing at the same time would oversaturate your connection, which will cause them all to transfer more slowly.
 
-See also [ChoosingBlockSize](ChoosingBlockSize.md).
+See also [ChoosingBlockSize](https://github.com/archiecobbs/s3backer/wiki/ChoosingBlockSize).
 
 **Choosing the Right Number Of Block Cache Threads**
 

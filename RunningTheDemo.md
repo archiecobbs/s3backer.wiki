@@ -4,7 +4,7 @@ A demonstration ext2 filesystem (for Linux) and disk image (for Mac OS X) have b
 
 This mechanism can be used to provide humongous world-readable (read-only) filesystems that can be easily mounted by users the world over. Might be a useful way to publicize all kinds of file-based information.
 
-To see the demo, first build and install **s3backer**. See the [BuildAndInstall](BuildAndInstall.md) wiki page for details. Don't forget to
+To see the demo, first build and install **s3backer**. See the [BuildAndInstall](https://github.com/archiecobbs/s3backer/wiki/BuildAndInstall) wiki page for details. Don't forget to
 ```
 $ sudo sh -c 'echo user_allow_other >> /etc/fuse.conf'
 ```

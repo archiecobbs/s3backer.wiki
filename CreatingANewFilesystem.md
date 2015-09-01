@@ -1,8 +1,8 @@
 To use **s3backer**, you need a filesystem to play with. This page describes how to create one.
 
-For an example of an existing filesystem, see [RunningTheDemo](RunningTheDemo.md).
+For an example of an existing filesystem, see [RunningTheDemo](https://github.com/archiecobbs/s3backer/wiki/RunningTheDemo).
 
-To create an encrypted filesystem, read this page first and then see [CreatingAnEncryptedFilesystem](CreatingAnEncryptedFilesystem.md).
+To create an encrypted filesystem, read this page first and then see [CreatingAnEncryptedFilesystem](https://github.com/archiecobbs/s3backer/wiki/CreatingAnEncryptedFilesystem).
 
 Creating your own new filesystem is very easy. Just follow these simple steps:
 
@@ -15,7 +15,7 @@ Creating your own new filesystem is very easy. Just follow these simple steps:
 ```
 
   * Decide how big you want your filesystem to be. Let's say we want a modest 1 terabyte of storage.
-  * Decide what you want your **s3backer** block size to be. See [ChoosingBlockSize](ChoosingBlockSize.md) for more info. You may want to use a larger block size than the default of 4k. Let's use 128k for this example.
+  * Decide what you want your **s3backer** block size to be. See [ChoosingBlockSize](https://github.com/archiecobbs/s3backer/wiki/ChoosingBlockSize) for more info. You may want to use a larger block size than the default of 4k. Let's use 128k for this example.
   * Decide what bucket you want to store the filesystem blocks in. For this example, we'll use `mybucket`. This is just an example; you will have to create and use your own bucket of course.
   * Create a directory where the **s3backer** filesystem can be mounted: `mkdir ~/mnt-s3b`
   * Fire up s3backer: `s3backer --blockSize=128k --size=1t --listBlocks mybucket ~/mnt-s3b`.
