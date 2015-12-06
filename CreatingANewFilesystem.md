@@ -25,7 +25,7 @@ Creating your own new filesystem is very easy. Just follow these simple steps:
 
 **Note**: the number of blocks that have to be written to initialize a filesystem (and therefore the amount of time it takes) depends entirely on the filesystem. Use `--listBlocks` to ensure that if any of those blocks are all zeroes, no network traffic has to occur.
 
-Experience has shown that the ext2 filesystem writes a lots and lots of zero blocks when initializing large filesystems. You might consider reiserfs or xfs instead.
+Experience has shown that the ext2/ext3/ext4 filesystem writes a lots and lots of zero blocks when initializing large filesystems. You might consider reiserfs or xfs instead. Alternately, consider leaving the block and MD5 caches disabled during filesystem initialization.
 
 When initializing Reiserfs, you can look for the "Number of blocks consumed by mkreiserfs formatting process: NNNN" message.
 
