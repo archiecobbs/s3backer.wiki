@@ -98,7 +98,7 @@ Only non-zero blocks that have been written to Amazon S3 will actually exist (an
 
 Well, that's true to a first approximation. In reality, a couple of factors can cause you to pay for storage when you don't need to. First, when you delete files in a filesystem, the filesystem does not zero out the no-longer used blocks. Instead, it just unreferences them and leaves them as they are.
 
-But wait! Thanks to the inevitable march of progress in the Linux kernel, this problem can now be solved neatly with the help of `fallocate()` and **s3backer** >= 1.3.4. For more information including important filesystem and version requirements, see the [UnsedBlockDeletion](https://github.com/archiecobbs/s3backer/wiki/UnsedBlockDeletion) wiki page.
+But wait! Thanks to the inevitable march of progress in the Linux kernel, this problem can now be solved neatly with the help of `fallocate()` and **s3backer** >= 1.3.4. For more information including important filesystem and version requirements, see the [UnusedBlockDeletion](https://github.com/archiecobbs/s3backer/wiki/UnusedBlockDeletion) wiki page.
 
 If you can't take advantage of `fallocate`, there are tools for various filesystems that allow you to zero out these unused blocks. For example, the [zerofree](http://intgat.tigress.co.uk/rmy/uml/index.html) utility works with ext2/ext3 filesystems. For more information about ext2 block allocation, see [this link](http://www.linux-security.cn/ebooks/ulk3-html/0596005652/understandlk-CHP-18-SECT-6.html).
 
