@@ -584,7 +584,7 @@ OPTIONS
              may not have been cleared.  Running s3backer --erase will clear it
              manually.  But see also BUGS below.
 
-     --rrs   When writing blocks, specify Reduced Redundancy Storage.
+     --rrs   Deprecated; equivalent to --storageClass=REDUCED_REDUNDANCY.
 
      --size=SIZE
              Specify the size (in bytes) of the backed file to be exported by the
@@ -602,6 +602,13 @@ OPTIONS
              Specify the name of the human-readable statistics file that appears in
              the s3backer filesystem.  A value of empty string disables the appear-
              ance of this file.  Default is `stats'.
+
+     --storageClass=TYPE
+             Specify storage class.
+
+             Valid values are: STANDARD, STANDARD_IA, and REDUCED_REDUNDANCY.
+
+             The default is STANDARD.
 
      --test  Operate in local test mode.  Filesystem blocks are stored as regular
              files in the directory dir.  No network traffic occurs.
