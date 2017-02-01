@@ -379,6 +379,15 @@ OPTIONS
      --debug-http
              Enable printing of HTTP headers to standard output.
 
+     --defaultContentEncoding=VALUE
+             Use this to workaround S3 backends that fail to send back the
+             Content-Encoding header that was sent to them by s3backer.  If a block
+             read response contains no Content-Encoding header, this value will be
+             substituted.
+
+             If you get errors complaining that the content was expected to be
+             encrypted, try setting this to deflate,encrypt-AES-128-CBC.
+
      --encrypt[=CIPHER]
              Enable encryption and authentication of block data.  See your OpenSSL
              documentation for a list of supported ciphers; the default if no
