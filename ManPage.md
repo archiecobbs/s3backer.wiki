@@ -600,10 +600,11 @@ OPTIONS
              filesystem.  The size may have an optional suffix 'K' for kilobytes,
              'M' for megabytes, 'G' for gigabytes, 'T' for terabytes, 'E' for
              exabytes, 'Z' for zettabytes, or 'Y' for yottabytes.  s3backer will
-             attempt to auto-detect the block size by reading block number zero.
-             If this option is not specified, the auto-detected value will be used.
-             If this option is specified but disagrees with the auto-detected
-             value, s3backer will exit with an error unless --force is also given.
+             attempt to auto-detect the size of the backed file by reading block
+             number zero.  If this option is not specified, the auto-detected value
+             will be used.  If this option is specified but disagrees with the
+             auto-detected value, s3backer will exit with an error unless --force
+             is also given.
 
      --ssl   Equivalent to --baseURL https://s3.amazonaws.com/
 
