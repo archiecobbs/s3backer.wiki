@@ -54,7 +54,7 @@ See also [Issue #19](http://code.google.com/p/s3backer/issues/detail?id=19).
 
 If you are running [openSUSE](http://www.opensuse.org/) or a few other Linux variants, you can find pre-built RPMs on the openSUSE build server [here](http://download.opensuse.org/repositories/home:/archie172/).
 
-### Building And Installing From Source
+### Building And Installing From Distribution Source
 
 Like lots of other software packages, **s3backer** uses [GNU Autoconf](http://www.gnu.org/software/autoconf/) for its build process so once you have installed the other required packages, building and installing **s3backer** is usually as easy as:
 
@@ -62,6 +62,16 @@ Like lots of other software packages, **s3backer** uses [GNU Autoconf](http://ww
 $ ./configure
 $ make
 $ sudo make install
+```
+
+### Building Distribution Source From Github Source
+
+If you've cloned the Github project, to build the distribution source tarball you'll need `autoconf`, `automake`, etc. installed, then:
+
+```
+$ ./autogen.sh
+$ ./configure
+$ make dist
 ```
 
 ### FUSE Configuration
