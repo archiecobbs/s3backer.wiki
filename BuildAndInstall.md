@@ -31,7 +31,7 @@ $ sudo port install pkgconfig fuse
 
 **s3backer** versions 1.3.1 and later do not require MacPorts. Instead, install MacFUSE using the `.dmg` installer. You can install `pkg-config` any way you like (including using MacPorts) as long as the `./configure` script can find it on your `$PATH`.
 
-Then follow the instructions below for **Building And Installing From Source** except you'll need to run the `./configure` script like this:
+Then follow the instructions below for **Building And Installing From Distribution Source** except you'll need to run the `./configure` script like this:
 
 ```
 $ PKG_CONFIG_PATH=/usr/local/lib/pkgconfig ./configure
@@ -59,6 +59,7 @@ If you are running [openSUSE](http://www.opensuse.org/) or a few other Linux var
 Like lots of other software packages, **s3backer** uses [GNU Autoconf](http://www.gnu.org/software/autoconf/) for its build process so once you have installed the other required packages, building and installing **s3backer** is usually as easy as:
 
 ```
+$ ./autogen.sh
 $ ./configure
 $ make
 $ sudo make install
