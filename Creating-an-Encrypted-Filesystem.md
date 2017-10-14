@@ -1,4 +1,4 @@
-This page describes how to create a simple encrypted filesystem using the Linux support for encrypted loopback mounts. See also how to [Create a New Filesystem](https://github.com/archiecobbs/s3backer/wiki/Creating-a-New-Filesystem).
+This page describes how to create a simple encrypted filesystem using the Linux support for encrypted loopback mounts. See also [Creating a New Filesystem](https://github.com/archiecobbs/s3backer/wiki/Creating-a-New-Filesystem).
 
 Note: in versions 1.3.0 and later, **s3backer** supports native encryption and authentication. This is much simpler and also more efficient, because it allows **s3backer** to compress the data before encrypting it and also to optimize away zeroed blocks.
 
