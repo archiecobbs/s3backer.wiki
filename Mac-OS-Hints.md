@@ -46,4 +46,4 @@ However, even though the s3backer volume was listed, when I select it for backup
 
 If someone knows a way around this, please add a comment.
 
-See [RunningTheDemo](https://github.com/archiecobbs/s3backer/wiki/RunningTheDemo) for how to mount the demonstration disk image.
+See [Running-the-Demo](https://github.com/archiecobbs/s3backer/wiki/Running-the-Demo) for how to mount the demonstration disk image.
