@@ -19,7 +19,7 @@ Fortunately, **this is now possible in Linux** as all the links in the chain exi
 ## Requirements
 
 Here is what is required to get this working. The requirements below correspond to the links in the chain listed above:
-  1. The "upper" filesystem must support the `TRIM` block device operation. Examples include Ext4, Btrfs (Linux >= 3.7), and XFS. For Ext4, you must also mount with the `discard` mount option.
+  1. The "upper" filesystem must support the `TRIM` block device operation. Examples include ext4, Btrfs (Linux >= 3.7), and XFS. For ext4 and Btrfs, you must also mount with the `discard` mount option.
   1. Loopback device support for `TRIM` requires Linux >= 3.2.
   1. FUSE filesystem support for `FALLOC_FL_PUNCH_HOLE` requires Linux >= 3.5
   1. FUSE API support for `fallocate()` requires FUSE >= 2.9.2 and **s3backer** >= 1.3.4.
@@ -28,7 +28,7 @@ So the bottom line is:
   * **s3backer** >= 1.3.4
   * FUSE >= 2.9.2
   * Linux kernel >= 3.5
-  * A supporting "upper layer" filesystem (mounted with `-o discard` if ext4).
+  * A supporting "upper layer" filesystem (mounted with `-o discard` if ext4 or Btrfs).
 
 ## What if it still doesn't work?
 
