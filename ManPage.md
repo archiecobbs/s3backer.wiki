@@ -119,7 +119,7 @@ DESCRIPTION
      The block cache is configured by the following command line options:
      --blockCacheFile, --blockCacheMaxDirty, --blockCacheNoVerify,
      --blockCacheSize, --blockCacheSync, --blockCacheThreads, --blockCacheTimeout,
-     and --blockCacheWriteDelay.
+     --blockCacheWriteDelay, and --blockCacheRecoverDirtyBlocks.
 
    Read Ahead
      s3backer implements a simple read-ahead algorithm in the block cache.  When a
@@ -253,10 +253,18 @@ OPTIONS
              discarded.  This process also compacts the cache file to the extent
              possible.
 
-             In any case, only clean cache blocks are recoverable after a restart.
+             By default, only clean cache blocks are recoverable after a restart.
              This means a system crash will cause dirty blocks in the cache to be
              lost (of course, that is the case with an in-memory cache as well).
-             Use --blockCacheWriteDelay to limit this window.
+
+             With the newer cache file format introduced in release 1.5.0, you can
+             recover these dirty blocks by specifying the
+             --blockCacheRecoverDirtyBlocks option.  This will cause any dirty
+             blocks in the cache file to be made writable again on startup.  If
+             your cache file was created with a prior release of s3backer or you do
+             not specify this option, dirty blocks in the cache file are discarded
+             on startup.  The window of this data loss can be limited by
+             --blockCacheWriteDelay.
 
              By default, when having reloaded the cache from a cache file, s3backer
              will verify the MD5 checksum of each reloaded block with Amazon S3
@@ -319,6 +327,21 @@ OPTIONS
 
              This flag requires --blockCacheWriteDelay to be zero.  Using this flag
              is likely to drastically reduce write performance.
+
+     --blockCacheRecoverDirtyBlocks
+             An unclean dismount may leave dirty blocks (blocks written to the
+             local cache file, but not yet flushed to S3) in the cache file.
+
+             If this option is set, s3backer will recover any such dirty blocks and
+             eventually write them back to S3.  If this option is not specified,
+             all dirty data in the cache file are discarded on startup.
+
+             If the filesystem has been mounted since the cache file was last used,
+             s3backer will refuse to mount.  This is verified by checking a unique
+             32-bit mount token in the cache file against the 'already mounted'
+             flag in the data store.
+
+             This flag requires --blockCacheFile to be set.
 
      --blockSize=SIZE
              Specify the block size.  This must be a power of two and should be a
@@ -716,7 +739,7 @@ BUGS
      plete successfully before s3backer has finished writing back all dirty blocks.
      Therefore, when using the block cache, attempts to remount the same bucket and
      prefix may fail with an 'already mounted' error while the former s3backer
-     process finishes flusing its cache.  Before assuming a false positive and
+     process finishes flushing its cache.  Before assuming a false positive and
      using --reset-mounted-flag, ensure that any previous s3backer process attached
      to the same bucket and prefix has exited.  See issue #40 for details.
 
