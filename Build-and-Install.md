@@ -23,32 +23,7 @@ $ sudo apt-get install libcurl4-openssl-dev libfuse-dev libexpat1-dev libssl-dev
 
 #### Requirements On Mac OS X
 
-Versions of **s3backer** prior to 1.3.1 rely on the [MacPorts](http://www.macports.org/) package infrastructure. First, install MacPorts itself, then use MacPorts to install the other missing requirements:
-
-```
-$ sudo port install pkgconfig fuse
-```
-
-**s3backer** versions 1.3.1 and later do not require MacPorts. Instead, install MacFUSE using the `.dmg` installer. You can install `pkg-config` any way you like (including using MacPorts) as long as the `./configure` script can find it on your `$PATH`.
-
-Then follow the instructions below for **Building And Installing From Distribution Source** except you'll need to run the `./configure` script like this:
-
-```
-$ PKG_CONFIG_PATH=/usr/local/lib/pkgconfig ./configure
-```
-
-**NOTE:** MacFUSE 2.0.3 has a bug. You should enable "Show beta versions" in the MacFUSE system preferences widget and update to version 2.1.5 or later.
-
-**NOTE:** If you still get errors, edit `/usr/local/lib/pkgconfig/fuse.pc` and change the `-lfuse` to `-lfuse_ino64`, then reconfigure and rebuild:
-
-```
-$ PKG_CONFIG_PATH=/usr/local/lib/pkgconfig ./configure
-$ perl -p -i -e 's/-lfuse/-lfuse_ino64/g' Makefile
-$ make clean && make
-$ sudo make install
-```
-
-See also [Issue #19](http://code.google.com/p/s3backer/issues/detail?id=19).
+Use [Homebrew](https://brew.sh/) to install **s3backer** on Mac OS X. Note that for unknown reason the package is named **s3-backer** (with a dash).
 
 ### Installing Using Pre-Built RPMs
 
