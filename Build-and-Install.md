@@ -18,7 +18,7 @@ On various different systems, these may be already installed and/or have differe
 This should be all that's required for Ubuntu:
 
 ```
-$ sudo apt-get install libcurl4-openssl-dev libfuse-dev libexpat1-dev libssl-dev
+$ sudo apt-get install libcurl4-openssl-dev libfuse-dev libexpat1-dev libssl-dev zlib1g-dev
 ```
 
 #### Requirements On Mac OS X
