@@ -1,5 +1,13 @@
 ### Requirements
 
+### Important Note
+
+Please ignore the "Releases" thing that Github automatically creates for every source control tag without my knowledge or ability to stop them.
+
+Instead, download the actual release distributions from the [Downloads](https://github.com/archiecobbs/s3backer/wiki/Downloads) wiki page.
+
+You can tell an actual release distribution because it contains a `./configure` script.
+
 **s3backer** requires the following additional packages:
 
 | **Name** | **Description** | **Home Page** |
@@ -18,7 +26,7 @@ On various different systems, these may be already installed and/or have differe
 This should be all that's required for Ubuntu:
 
 ```
-$ sudo apt-get install libcurl4-openssl-dev libfuse-dev libexpat1-dev libssl-dev zlib1g-dev
+$ sudo apt-get install libcurl4-openssl-dev libfuse-dev libexpat1-dev libssl-dev zlib1g-dev pkg-config
 ```
 
 #### Requirements On Mac OS X
@@ -34,7 +42,6 @@ If you are running [openSUSE](http://www.opensuse.org/) or a few other Linux var
 Like lots of other software packages, **s3backer** uses [GNU Autoconf](http://www.gnu.org/software/autoconf/) for its build process so once you have installed the other required packages, building and installing **s3backer** is usually as easy as:
 
 ```
-$ ./autogen.sh
 $ ./configure
 $ make
 $ sudo make install
