@@ -1,5 +1,3 @@
-### Requirements
-
 ### Important Note
 
 Please ignore the "Releases" thing that Github automatically creates for every source control tag without my knowledge or ability to stop them.
@@ -7,6 +5,8 @@ Please ignore the "Releases" thing that Github automatically creates for every s
 Instead, download the actual release distributions from the [Downloads](https://github.com/archiecobbs/s3backer/wiki/Downloads) wiki page.
 
 You can tell an actual release distribution because it contains a `./configure` script.
+
+### Requirements
 
 **s3backer** requires the following additional packages:
 
