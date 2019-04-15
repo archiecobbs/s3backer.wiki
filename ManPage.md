@@ -176,8 +176,9 @@ DESCRIPTION
      reset the 'already mounted' flag.  But see also BUGS below.
 
    Statistics File
-     s3backer populates the filesystem with a human-readable statistics file.  See
-     --statsFilename below.
+     s3backer populates the filesystem with a human-readable statistics file.  Use
+     --statsFilename to change the name of this file (default `stats').  The sta-
+     tistics can be reset to zero by attempting to remove the file.
 
    Logging
      In normal operation s3backer will log via syslog(3).  When run with the -d or
