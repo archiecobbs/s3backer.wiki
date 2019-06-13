@@ -71,7 +71,7 @@ $ sudo sh -c 'echo user_allow_other >> /etc/fuse.conf'
 
 You can have your s3backer disk mounted automatically via `/etc/fstab`.
 
-But first: **WARNING** there is a [bug](https://github.com/systemd/systemd/issues/1741) in `systemd` that causes this to not work. The symptom is that all attempts to access the disk will hang. The fact that this bug has existed for almost four years doesn't reflect well on the project.
+But first: **WARNING** there is a bug (see [#9869](https://github.com/systemd/systemd/issues/9869) and [#1741](https://github.com/systemd/systemd/issues/1741)) in `systemd` that causes this to not work. The symptom is that all attempts to access the disk will hang. The fact that this bug has existed for almost four years doesn't reflect well on the project.
 
 When it did used to work, here is how I did it:
 
