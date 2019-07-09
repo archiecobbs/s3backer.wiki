@@ -344,6 +344,15 @@ OPTIONS
 
              This flag requires --blockCacheFile to be set.
 
+     --blockHashPrefix
+             Prepend random prefixes (generated deterministically from the block
+             number) to block object names.  This spreads requests more evenly
+             across the namespace, and prevents heavy access to a narrow range of
+             blocks from all being directed to the same backend server.
+
+             As with --prefix, this flag must be used consistently once a disk
+             image is established.
+
      --blockSize=SIZE
              Specify the block size.  This must be a power of two and should be a
              multiple of the kernel's native page size.  The size may have an
