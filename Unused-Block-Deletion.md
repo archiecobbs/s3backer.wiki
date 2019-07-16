@@ -36,3 +36,9 @@ Check the following things:
   * Running `uname -r` should show kernel version 3.5.0 or higher
   * When you `./configure` **s3backer** you should see this message: `checking for fallocate() support in fuse... yes`
   * Running `fallocate -np -l 1024 testfile` inside a directory in your "upper layer" filesystem should not generate an error
+
+## fstrim(8)
+
+Linux provides a tool `fstrim` which scans through mounted filesystems and discard unused blocks from filesystems. This tool can be used to "scrub" unused blocks from your **s3backer** bucket.
+
+Note however that some Linux distributions (e.g., openSUSE) will by default configure `fstrim` to run automatically every week or whatever. If your upper filesystem is mounted with `-o discard` then you probably want to disable the automatic invocation, otherwise `fstrim` will cause a zillion useless DELETE requests to be sent to Amazon.
