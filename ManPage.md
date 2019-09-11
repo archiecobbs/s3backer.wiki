@@ -155,6 +155,9 @@ DESCRIPTION
      Compression is configured via the --compress flag.  Compression is automati-
      cally enabled when encryption is enabled.
 
+   Server Side Encryption
+     s3backer supports server side encryption via the --sse flag.
+
    Read-Only Access
      An Amazon S3 account is not required in order to use s3backer.  The filesystem
      must already exist and have S3 objects with ACL's configured for public read
@@ -638,6 +641,12 @@ OPTIONS
              will be used.  If this option is specified but disagrees with the
              auto-detected value, s3backer will exit with an error unless --force
              is also given.
+
+     --sse=ALGORITHM
+             Enable server side encryption.  This adds the
+             x-amz-server-side-encryption header to all PUT requests.
+
+             Currently the only supported encryption algorithm is AES256.
 
      --ssl   Equivalent to --baseURL https://s3.amazonaws.com/
 
