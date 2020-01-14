@@ -24,9 +24,9 @@ Creating your own new filesystem is very easy. Just follow these simple steps:
   * Finally, mount your newly-created filesystem using a loopback mount: `sudo mount -o loop ~/mnt-s3b/file /mnt`
   * You now have 1 terabyte of storage mounted under `/mnt` to play with!
 
-**Note**: the number of blocks that have to be written to initialize a filesystem (and therefore the amount of time it takes) depends entirely on the filesystem. Use `--listBlocks` to ensure that if any of those blocks are all zeroes, no network traffic has to occur.
+**Important**: the number of blocks that have to be written to initialize a filesystem (and therefore the amount of time it takes) depends entirely on the filesystem. Use `--listBlocks` to ensure that if any of those blocks are all zeroes, no network traffic has to occur. Otherwise, the filesystem initialization could take hours.
 
-Experience has shown that the ext2/ext3/ext4 filesystem writes a lots and lots of zero blocks when initializing large filesystems. You might consider reiserfs or xfs instead. When using s3backer's block cache underneath ext3/ext4 with journaling enabled, you want the size of the block cache to be larger than the size of the journal to avoid churn.
+Experience has shown that the ext2/ext3/ext4 filesystem writes a lots and lots of zero blocks when initializing large filesystems. Definitely use `--listBlocks`, or you may also consider reiserfs or xfs instead. When using s3backer's block cache underneath ext3/ext4 with journaling enabled, you want the size of the block cache to be larger than the size of the journal to avoid churn. Also consider using `--blockCacheNumProtected` so the journal is "sticky" in the block cache.
 
 When initializing Reiserfs, you can look for the "Number of blocks consumed by mkreiserfs formatting process: NNNN" message.
 
