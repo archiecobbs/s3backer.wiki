@@ -118,8 +118,9 @@ DESCRIPTION
 
      The block cache is configured by the following command line options:
      --blockCacheFile, --blockCacheMaxDirty, --blockCacheNoVerify,
-     --blockCacheSize, --blockCacheSync, --blockCacheThreads, --blockCacheTimeout,
-     --blockCacheWriteDelay, and --blockCacheRecoverDirtyBlocks.
+     --blockCacheNumProtected, --blockCacheSize, --blockCacheSync,
+     --blockCacheThreads, --blockCacheTimeout, --blockCacheWriteDelay, and
+     --blockCacheRecoverDirtyBlocks.
 
    Read Ahead
      s3backer implements a simple read-ahead algorithm in the block cache.  When a
@@ -347,6 +348,15 @@ OPTIONS
 
              This flag requires --blockCacheFile to be set.
 
+     --blockCacheNumProtected=NUM
+             Preferentially retain the first NUM blocks in the block cache.
+
+             Some upper filesystems store highly active data (e.g., write journal)
+             at the beginning of the filesystem.  This option can be used to
+             improve performance by reducing network reads for these regions of the
+             file.  With this option enabled, blocks after the first NUM blocks
+             will be evicted before any protected blocks are.
+
      --blockHashPrefix
              Prepend random prefixes (generated deterministically from the block
              number) to block object names.  This spreads requests more evenly
@@ -428,6 +438,8 @@ OPTIONS
              Enable encryption and authentication of block data.  See your OpenSSL
              documentation for a list of supported ciphers; the default if no
              cipher is specified is AES-128 CBC.
+
+             Currently, only block ciphers are supported.
 
              The encryption password may be supplied via one of --password or
              --passwordFile.  If neither flag is given, s3backer will ask for the
@@ -619,7 +631,8 @@ OPTIONS
 
      --region=REGION
              Specify an AWS region.  This flag changes the default base URL to
-             include the region name and automatically sets the --vhost flag.
+             include the region name and automatically sets the --vhost flag,
+             unless the --no-vhost flag is used.
 
      --reset-mounted-flag
              Reset the 'already mounted' flag on the underlying S3 data store.
@@ -668,6 +681,17 @@ OPTIONS
              Note if dir is a relative pathname (and -f is not given) it will be
              resolved relative to the root directory.
 
+     --test-delays
+             In test mode, introduce random I/O delays.
+
+     --test-discard
+             In test mode, discard all data written, return zero for all data
+             blocks read, and perform no I/O operations.  This mode is useful for
+             isolating the FUSE and s3backer performance overhead.
+
+     --test-errors
+             In test mode, introduce random I/O errors.
+
      --timeout=SECONDS
              Specify a time limit in seconds for one HTTP operation attempt.  This
              limits the entire operation including connection time (if not already
@@ -689,7 +713,11 @@ OPTIONS
              This flag is required when S3 buckets have been created with location
              constraints (for example `EU buckets').  Put another way, this flag is
              required for buckets defined outside of the US region.  This flag is
-             automatically set when the --region flag is used.
+             automatically set when the --region flag is used, unless the
+             --no-vhost flag is used.
+
+     --no-vhost
+             Disable virtual hosted style requests (the default).
 
      In addition, s3backer accepts all of the generic FUSE options as well.  Here
      is a partial list:
