@@ -5,7 +5,7 @@ NAME
      s3backer -- FUSE-based single file backing store via Amazon S3
 
 SYNOPSIS
-     s3backer [options] bucket /mount/point
+     s3backer [options] bucket[/subdir] /mount/point
 
      s3backer --test [options] dir /mount/point
 
@@ -197,10 +197,10 @@ OPTIONS
      --accessFile=FILE
              Specify a file containing `accessID:accessKey' pairs, one per-line.
              Blank lines and lines beginning with a `#' are ignored.  If no
-             --accessKey is specified, this file will be searched for the entry
-             matching the access ID specified via --accessId; if neither
-             --accessKey nor --accessId is specified, the first entry in this file
-             will be used.  Default value is $HOME/.s3backer_passwd.
+             --accessKey or --accessKeyEnv is specified, this file will be searched
+             for the entry matching the access ID specified via --accessId; if no
+             --accessId is specified, the first entry in this file will be used.
+             Default value is $HOME/.s3backer_passwd.
 
      --accessId=ID
              Specify Amazon S3 access ID.  Specify an empty string to force no
@@ -209,8 +209,13 @@ OPTIONS
              licly available filesystems will work.
 
      --accessKey=KEY
-             Specify Amazon S3 access key. To avoid publicizing this secret via the
-             command line, use --accessFile instead of this flag.
+             Specify Amazon S3 access key.
+
+             To avoid publicizing this secret via the command line, use
+             --accessKeyEnv or --accessFile instead of this flag.
+
+     --accessKeyEnv=VARNAME
+             Specify an environment variable containing the Amazon S3 access key.
 
      --accessType=TYPE
              Specify the Amazon S3 access privilege ACL type for newly written
@@ -412,6 +417,19 @@ OPTIONS
              When using an encrypted upper layer filesystem, this flag adds no
              value because the data will not be compressible.
 
+     --configFile=FILE
+             Insert command line flags and arguments read from the specified file
+             in place of this flag.
+
+             Leading and trailing whitespace is trimmed from each line, and blank
+             lines and lines starting with # are ignored.  Each line contains
+             exactly one command line argument (including internal whitespace, if
+             any).
+
+             Nested --configFile flags are allowed.
+
+             This option may also be specified as -F FILE.
+
      --directIO
              Disable kernel caching of the backed file.  This will force the kernel
              to always pass reads and writes directly to s3backer.  This reduces
@@ -520,13 +538,15 @@ OPTIONS
              Perform a query at startup to determine which blocks already exist.
              This enables optimizations whereby, for each block that does not yet
              exist, reads return zeroes and zeroed writes are omitted, thereby
-             eliminating any network access.  This flag is useful when creating a
-             new backed file, or any time it is expected that a large number of
-             zeroed blocks will be read or written, such as when initializing a new
-             filesystem.
+             eliminating any network access.
 
-             This flag will slow down startup in direct proportion to the number of
-             blocks that already exist.
+             This flag is useful when creating a new backed file, or any time it is
+             expected that a large number of zeroed blocks will be read or written,
+             such as when initializing a new filesystem.
+
+             In general, use of this flag is recommended, but it will slow down
+             startup in direct proportion to the number of blocks that already
+             exist.
 
      --maxUploadSpeed=BITSPERSEC
 
@@ -605,6 +625,19 @@ OPTIONS
              identify each block.  By using different prefixes, multiple indepen-
              dent s3backer disks can live in the same S3 bucket.
 
+             Instead of using this flag, it is recommended to specify a prefix
+             implicitly by appending a slash and a subdirectory name to the bucket
+             name (the S3 bucket namespace is flat, so the notion of a subdirectory
+             is not real).  The configured prefix then becomes the given subdirec-
+             tory name, followed by slash.  The AWS web console will then display
+             the virtual disk's blocks grouped into a subfolder.
+
+             For example, specifying bucket mybucket/foo/bar is equivalent to spec-
+             ifying bucket mybucket along with the flag --prefix=foo/bar/ (note the
+             additional trailing slash).
+
+             Extraneous slash characters in a subdirectory name are disallowed.
+
              The default prefix is the empty string.
 
      --quiet
@@ -642,8 +675,6 @@ OPTIONS
              may not have been cleared.  Running s3backer --erase will clear it
              manually.  But see also BUGS below.
 
-     --rrs   Deprecated; equivalent to --storageClass=REDUCED_REDUNDANCY.
-
      --size=SIZE
              Specify the size (in bytes) of the backed file to be exported by the
              filesystem.  The size may have an optional suffix 'K' for kilobytes,
@@ -671,7 +702,9 @@ OPTIONS
      --storageClass=TYPE
              Specify storage class.
 
-             Valid values are: STANDARD, STANDARD_IA, and REDUCED_REDUNDANCY.
+             Valid values are: STANDARD, STANDARD_IA, ONEZONE_IA,
+             REDUCED_REDUNDANCY, INTELLIGENT_TIERING, GLACIER, DEEP_ARCHIVE, and
+             OUTPOSTS.
 
              The default is STANDARD.
 
@@ -813,7 +846,7 @@ BUGS
      and minimize transaction costs, e.g., 1m.
 
 AUTHOR
-     Archie L. Cobbs <archie@dellroad.org>
+     Archie L. Cobbs <archie.cobbs@gmail.com>
 
 BSD                              September 7, 2009                              BSD
 ```
