@@ -66,8 +66,8 @@ DESCRIPTION
      These are:
 
      1.  s3backer enforces a minimum delay between consecutive PUT or DELETE opera-
-         tions on the same block.  This ensures that Amazon S3 doesn't receive
-         these operations out of order.
+         tions on the same block.  This ensures that Amazon S3 doesn't apply these
+         operations out of order.
 
      2.  s3backer maintains an internal block MD5 checksum cache, which enables
          automatic detection and rejection of `stale' blocks returned by GET opera-
@@ -75,6 +75,9 @@ DESCRIPTION
 
      This logic is configured by the following command line options:
      --md5CacheSize, --md5CacheTime, and --minWriteDelay.
+
+     To guarantee consistency, --md5CacheTime and --minWriteDelay should be greater
+     than the maximum S3 convergence time.
 
    Zeroed Block Optimization
      As a simple optimization, s3backer does not store blocks containing all
@@ -85,8 +88,12 @@ DESCRIPTION
      As a result, blocks do not need to be created before being used and no special
      initialization is necessary when creating a new filesystem.
 
-     When the --listBlocks flag is given, s3backer will list all existing blocks at
-     startup so it knows ahead of time exactly which blocks are empty.
+     s3backer also uses a simple bitmap to track blocks that are known to be zero
+     on an ongoing basis.  When the --listBlocks flag is given (recommended),
+     s3backer will list all existing blocks at startup to initialize this bitmap.
+     This especially affects performance with operations that read or write a large
+     number of zero blocks, such as filesystem initialization, fstrim(8), bulk
+     copies, etc.
 
    File and Block Size Auto-Detection
      As a convenience, whenever the first block of the backed file is written,
@@ -360,7 +367,7 @@ OPTIONS
              at the beginning of the filesystem.  This option can be used to
              improve performance by reducing network reads for these regions of the
              file.  With this option enabled, blocks after the first NUM blocks
-             will be evicted before any protected blocks are.
+             will be evicted before any protected blocks.
 
      --blockHashPrefix
              Prepend random prefixes (generated deterministically from the block
@@ -368,8 +375,8 @@ OPTIONS
              across the namespace, and prevents heavy access to a narrow range of
              blocks from all being directed to the same backend server.
 
-             As with --prefix, this flag must be used consistently once a disk
-             image is established.
+             As with --prefix or subdir, this flag must be used consistently once a
+             disk image is established.
 
      --blockSize=SIZE
              Specify the block size.  This must be a power of two and should be a
@@ -638,6 +645,9 @@ OPTIONS
 
              Extraneous slash characters in a subdirectory name are disallowed.
 
+             This flag (or subdir) must be used consistently once a disk image is
+             established.
+
              The default prefix is the empty string.
 
      --quiet
@@ -686,11 +696,17 @@ OPTIONS
              auto-detected value, s3backer will exit with an error unless --force
              is also given.
 
-     --sse=ALGORITHM
+     --sse=TYPE
              Enable server side encryption.  This adds the
              x-amz-server-side-encryption header to all PUT requests.
 
-             Currently the only supported encryption algorithm is AES256.
+             The value must be either AES256 or aws:kms.  In the latter case, a
+             customer-supplied key is used for encryption, and the --sse-key-id
+             flag is required.
+
+     --sse-key-id=ID
+             Specify the ID of the customer-supplied key for server-side encryp-
+             tion.  This flag is required if --sse is given, ignored otherwise.
 
      --ssl   Equivalent to --baseURL https://s3.amazonaws.com/
 
