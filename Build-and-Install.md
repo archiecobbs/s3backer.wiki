@@ -69,13 +69,9 @@ $ sudo sh -c 'echo user_allow_other >> /etc/fuse.conf'
 
 ### Setting up `/etc/fstab`
 
-You can have your s3backer disk mounted automatically via `/etc/fstab`.
-
-But first: **WARNING** there is a bug (see [#9869](https://github.com/systemd/systemd/issues/9869) and [#1741](https://github.com/systemd/systemd/issues/1741)) in `systemd` that causes this to not work. The symptom is that all attempts to access the disk will hang. The fact that this bug has existed for almost four years doesn't reflect well on the project.
-
-When it did used to work, here is how I did it:
+You can have your s3backer disk mounted automatically via `/etc/fstab`, e.g.:
 
 ```
-s3backer#mybucket  /mnt/s3b      fuse  size=1t,blockSize=256k,encrypt,compress=9,passwordFile=/etc/s3backer_cryptkey,accessFile=/etc/s3backer_passwd,prefix=host123-,blockCacheSize=2500,blockCacheFile=/opt/s3backer-cachefile,blockCacheWriteDelay=15000,blockCacheThreads=4,blockCacheRecoverDirtyBlocks,timeout=90,_netdev,x-systemd.requires=firewalld.service 0 0
+s3backer#mybucket  /mnt/s3b      fuse  configFile=/etc/s3backer.conf,_netdev,x-systemd.requires=firewalld.service 0 0
 /mnt/s3b/file      /mnt/bigdisk  ext4  noauto,loop,discard,noatime,nodiratime,_netdev,x-systemd.requires=mnt-s3b.mount 0 0
 ```
