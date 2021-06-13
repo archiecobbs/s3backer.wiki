@@ -50,3 +50,10 @@ Some details on what's going on in this example:
 * The EXT4 upper layer filesystem will be mounted on `/opt/s3b/mnt2`
 * The `_netdev` flags tell `systemd` that these mounts are network-dependent
 * The `x-systemd.requires=opt-s3b-mnt1.mount` creates a dependency from the upper layer to the lower layer
+
+_Caveat:_ Due to a bug in versions prior to 1.6.2, using a separate `s3backer-options.conf` config file doesn't work. Instead, put the options directly into `/etc/fstab`, e.g.:
+
+```
+s3backer#mybucket  /opt/s3b/mnt1  fuse  size=1t,blockSize=256k,accessFile=/etc/s3b-creds,listBlocks,listBlocksThreads=50,ssl,encrypt,passwordFile=/etc/s3b-passwd,blockCacheSize=20000,blockCacheFile=/opt/s3backer/cachefile,blockCacheWriteDelay=15000,blockCacheThreads=4,blockCacheRecoverDirtyBlocks,blockCacheNumProtected=1000,timeout=90,_netdev 0 0
+/opt/s3b/mnt1/file /opt/s3b/mnt2  ext4  _netdev,loop,discard,x-systemd.requires=opt-s3b-mnt1.mount 0 0
+```
