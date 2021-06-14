@@ -448,7 +448,12 @@ OPTIONS
              this flag.
 
      --debug-http
-             Enable printing of HTTP headers to standard output.
+             Capture and print any HTTP error response payloads to the log, and
+             configure libcurl(3) to print debugging information (e.g., HTTP
+             request and response headers) to standard error.
+
+             With this flag you would normally also specify -f so s3backer runs in
+             the foreground.
 
      --defaultContentEncoding=VALUE
              Use this to workaround S3 backends that fail to send back the
@@ -483,7 +488,8 @@ OPTIONS
              required unless the --force flag is also given.  Note, no simultaneous
              mount detection is performed in this case.
 
-             This option implies --listBlocks.
+             This operation bypasses the caching layers, so any leftover cache file
+             must be manually deleted.
 
      --filename=NAME
              Specify the name of the backed file that appears in the s3backer
@@ -542,18 +548,25 @@ OPTIONS
              not specifying anything.
 
      --listBlocks
-             Perform a query at startup to determine which blocks already exist.
-             This enables optimizations whereby, for each block that does not yet
-             exist, reads return zeroes and zeroed writes are omitted, thereby
-             eliminating any network access.
+             After starting, initiate a background query to determine which blocks
+             already exist.  This enables optimizations whereby, for each block
+             that does not yet exist, reads return zeroes and zeroed writes are
+             omitted, thereby eliminating any network access.
 
              This flag is useful when creating a new backed file, or any time it is
              expected that a large number of zeroed blocks will be read or written,
              such as when initializing a new filesystem.
 
-             In general, use of this flag is recommended, but it will slow down
-             startup in direct proportion to the number of blocks that already
-             exist.
+             In general, use of this flag is recommended, but it does create addi-
+             tional network traffic during startup in proportion to the number of
+             blocks that already exist.
+
+     --listBlocksThreads=NUM
+             To minimize startup delay, the initial block enumeration of
+             --listBlocks is performed in parallel using multiple threads.  This
+             flag configures the number of threads used.
+
+             Default value is 16.
 
      --maxUploadSpeed=BITSPERSEC
 
