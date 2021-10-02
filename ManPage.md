@@ -9,9 +9,9 @@ SYNOPSIS
 
      s3backer --test [options] dir /mount/point
 
-     s3backer --erase [options] bucket
+     s3backer --erase [options] bucket[/subdir]
 
-     s3backer --reset-mounted-flag [options] bucket
+     s3backer --reset-mounted-flag [options] bucket[/subdir]
 
 DESCRIPTION
      s3backer is a filesystem that contains a single file backed by the Amazon Sim-
@@ -160,8 +160,8 @@ DESCRIPTION
      s3backer supports block-level compression, which minimizes transfer time and
      storage costs.
 
-     Compression is configured via the --compress flag.  Compression is automati-
-     cally enabled when encryption is enabled.
+     Compression is configured via the --compress and --compress-level flags.  Com-
+     pression is automatically enabled when encryption is enabled.
 
    Server Side Encryption
      s3backer supports server side encryption via the --sse flag.
@@ -403,26 +403,34 @@ OPTIONS
              server's identity when operating over SSL connections.  Equivalent to
              the --cacert flag documented in curl(1).
 
-     --compress[=LEVEL]
-             Compress blocks before sending them over the network.  This should
-             result in less network traffic (in both directions) and lower storage
-             costs.
+     --compress[=ALGORITHM]
+             Compress blocks using the specified compression algorithm before send-
+             ing them over the network.  This should result in less network traffic
+             (in both directions) and lower storage costs.
 
-             The compression level is optional; if given, it must be between 1
-             (fast compression) and 9 (most compression), inclusive.  If omitted,
-             the default compression level is used.
+             The ALGORITHM is optional; currently, the default value (and the only
+             supported algorithm) is deflate.
 
              This flag only enables compression of newly written blocks; decompres-
              sion is always enabled and applied when appropriate.  Therefore, it is
              safe to switch this flag on or off between different invocations of
              s3backer on the same filesystem.
 
-             This flag is automatically enabled when --encrypt is used, though you
-             may also specify --compress=LEVEL to set a non-default compression
-             level.
+             This flag is implied when --encrypt is used.
 
              When using an encrypted upper layer filesystem, this flag adds no
              value because the data will not be compressible.
+
+     --compress-level=LEVEL
+             Configure the compression level for the selected compression algo-
+             rithm, which must be specified via --compress.
+
+             The interpretation of LEVEL depends on the algorithm; for deflate, it
+             must be an integer between 1 (maximum speed) and 9 (maximum compres-
+             sion), inclusive.
+
+             If this flag is omitted, the default compression level for the
+             selected algorithm is used.
 
      --configFile=FILE
              Insert command line flags and arguments read from the specified file
