@@ -40,6 +40,8 @@ Linux has several caches, including:
 
 A good tutorial I've found is [here](http://www.linux-tutorial.info/modules.php?name=MContent&pageid=260).
 
+(Update April 2022) Actually the above information is somewhat out of date. Since kernel 2.4.10, there is no "buffer cache" anymore, there is only the page cache. For more details, see https://www.oreilly.com/library/view/understanding-the-linux/0596005652/ch15s02.html
+
 The dentry/inode cache is not important to **s3backer**, because there are only two files in the whole filesystem.
 
 The page cache however is: by virtue of the fact that the loopback device has the underlying file open, the contents of that file will be cached in the page cache just like any other file. `losetup(8)` does not open the underlying file in direct I/O mode (i.e., with the `O_DIRECT` flag), so loopbacked files' contents can be cached (here's [a patch](http://article.gmane.org/gmane.linux.utilities.util-linux-ng/1731) to add that ability). But even if it did, FUSE does not currenly support opening a FUSE filesystem file with `O_DIRECT`. Instead, use the `direct_io` flag, which does work and has the same effect, if you want to eliminate caching in the page cache.
