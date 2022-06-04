@@ -7,6 +7,8 @@ NAME
 SYNOPSIS
      s3backer [options] bucket[/subdir] /mount/point
 
+     s3backer --nbd [options] bucket[/subdir] /dev/nbdX
+
      s3backer --test [options] dir /mount/point
 
      s3backer --erase [options] bucket[/subdir]
@@ -30,9 +32,8 @@ DESCRIPTION
 
      o   By not attempting to implement a complete filesystem, which is a complex
          undertaking and difficult to get right, s3backer can stay very lightweight
-         and simple. Only three HTTP operations are used: GET, PUT, and DELETE.
-         All of the experience and knowledge about how to properly implement
-         filesystems that already exists can be reused.
+         and simple.  All of the experience and knowledge about how to properly
+         implement filesystems that already exists can be reused.
 
      o   By utilizing existing filesystems, you get full UNIX filesystem semantics.
          Subtle bugs or missing functionality relating to hard links, extended
@@ -58,12 +59,12 @@ DESCRIPTION
          parallelism inherent in the network.
 
    Consistency Guarantees
-     Amazon S3 makes relatively weak guarantees relating to the timing and consis-
-     tency of reads vs. writes (collectively known as ``eventual consistency'').
-     s3backer includes logic and configuration parameters to work around these lim-
-     itations, allowing the user to guarantee consistency to whatever level
-     desired, up to and including 100% detection and avoidance of incorrect data.
-     These are:
+     Previously, Amazon S3 made relatively weak guarantees relating to the timing
+     and consistency of reads vs. writes (collectively known as ``eventual consis-
+     tency'').  s3backer includes logic and configuration parameters to work around
+     these limitations, allowing the user to guarantee consistency to whatever
+     level desired, up to and including 100% detection and avoidance of incorrect
+     data.  These are:
 
      1.  s3backer enforces a minimum delay between consecutive PUT or DELETE opera-
          tions on the same block.  This ensures that Amazon S3 doesn't apply these
@@ -75,6 +76,10 @@ DESCRIPTION
 
      This logic is configured by the following command line options:
      --md5CacheSize, --md5CacheTime, and --minWriteDelay.
+
+     In December of 2020, Amazon announced that S3 is now fully consistent.  There-
+     fore, the MD5 cache is disabled by default in s3backer versions after 1.6.3.
+     Other S3-compatible services may still require it however.
 
      To guarantee consistency, --md5CacheTime and --minWriteDelay should be greater
      than the maximum S3 convergence time.
@@ -122,6 +127,9 @@ DESCRIPTION
      instead of in memory.  This permits larger cache sizes and allows s3backer to
      reload cached data after a restart.  Reloaded data is verified via MD5 check-
      sum with Amazon S3 before reuse.
+
+     Having said all that, Linux users may want to consider instead using the ker-
+     nel "bcache" mechanism for local caching of blocks.
 
      The block cache is configured by the following command line options:
      --blockCacheFile, --blockCacheMaxDirty, --blockCacheNoVerify,
@@ -191,6 +199,18 @@ DESCRIPTION
      --statsFilename to change the name of this file (default `stats').  The sta-
      tistics can be reset to zero by attempting to remove the file.
 
+   NBD Plugin
+     On platforms with ndbkit(1), s3backer is also installed as an nbdkit(1) plug-
+     in.
+
+     The --nbd flag causes s3backer to start up instances of nbdkit(1) and
+     nbd-client(1), thereby attaching the S3 volume to the specified device.
+
+     To use the plugin directly, command line flags like --blockSize=SIZE should
+     instead as specified parameters like blockSize=SIZE; boolean flags should be
+     specified with the value true.  The bucket name (with optional subdirectory)
+     must be specified with the bucket parameter.
+
    Logging
      In normal operation s3backer will log via syslog(3).  When run with the -d or
      -f flags, s3backer will log to standard error.
@@ -250,6 +270,11 @@ OPTIONS
      --baseURL=URL
              Specify the base URL, which must end in a forward slash. Default is
              `http://s3.amazonaws.com/'.
+
+             Use this flag to specify FIPS and dual-stack endpoints.
+
+             Note: the region name is used in authentication, so if you include a
+             region name you probably also need to specify it via --region.
 
      --blockCacheFile=FILE
              Specify a file in which to store cached data blocks.  Without this
@@ -369,6 +394,18 @@ OPTIONS
              file.  With this option enabled, blocks after the first NUM blocks
              will be evicted before any protected blocks.
 
+     --blockCacheFileAdvise
+             Immediately after being read or written by the kernel, data in the
+             block cache file can end up being cached twice by the kernel: once in
+             the cache for the block cache file, and again in the cache for the
+             s3backer file.
+
+             When this flag is given, posix_fadvise(2) is used whenever data is
+             read or written to/from the block cache file to tell the kernel not to
+             cache that data on behalf of the block cache file.
+
+             This flag is ignored if --blockCacheFile is not specified.
+
      --blockHashPrefix
              Prepend random prefixes (generated deterministically from the block
              number) to block object names.  This spreads requests more evenly
@@ -381,7 +418,8 @@ OPTIONS
      --blockSize=SIZE
              Specify the block size.  This must be a power of two and should be a
              multiple of the kernel's native page size.  The size may have an
-             optional suffix 'K' for kilobytes, 'M' for megabytes, etc.
+             optional suffix 'K' for kilobytes, 'M' for megabytes, etc.  The total
+             number of blocks must fit into 32 bits.
 
              s3backer supports partial block operations, though this forces a read
              before each write; use of the block cache and proper alignment of the
@@ -447,21 +485,22 @@ OPTIONS
 
      --directIO
              Disable kernel caching of the backed file.  This will force the kernel
-             to always pass reads and writes directly to s3backer.  This reduces
+             to always pass reads and writes directly to s3backer.  This may reduce
              performance but also eliminates one source of inconsistency.
 
      --debug
-             Enable logging of debug messages.  Note that this flag is different
-             from -d, which is a flag to FUSE; however, the -d FUSE flag implies
-             this flag.
+             Enable logging of debug messages.  This includes logging HTTP error
+             response payloads.
+
+             Note that this flag is different from -d, which is a flag to FUSE;
+             however, the -d FUSE flag implies this flag.
 
      --debug-http
-             Capture and print any HTTP error response payloads to the log, and
-             configure libcurl(3) to print debugging information (e.g., HTTP
+             Configure libcurl(3) to print debugging information (e.g., HTTP
              request and response headers) to standard error.
 
              With this flag you would normally also specify -f so s3backer runs in
-             the foreground.
+             the foreground and standard error is visible.
 
      --defaultContentEncoding=VALUE
              Use this to workaround S3 backends that fail to send back the
@@ -616,7 +655,7 @@ OPTIONS
              nately, a value equal to the number of blocks in the filesystem elimi-
              nates this problem but consumes the most memory when full (each entry
              in the cache is approximately 40 bytes).  A value of zero disables the
-             MD5 cache.  Default value is 1000.
+             MD5 cache.  Default value is zero (disabled).
 
      --md5CacheTime=MILLIS
              Specify in milliseconds the time after a block has been successfully
@@ -634,6 +673,22 @@ OPTIONS
              to ensure the same eventual consistency protection while s3backer is
              not running, you must delay at least --md5CacheTime milliseconds
              between stopping and restarting s3backer.
+
+     --nbd   Create a Network Block Device (NBD) instead of a FUSE filesystem.
+             This is probably a more logical and direct way to do things on systems
+             that support NBD.
+
+             This flag causes s3backer to start nbdkit(1) and nbd-client(1) com-
+             mands that serve data on the specified NBD device.  Only --doubleDash
+             style flags are supported, with the exception of -f and -d; any other
+             flags (including any FUSE-specific flags) are disallowed.  The --nbd
+             flag may not appear in a --configFile file.
+
+     --nbd-flag=string
+
+     --nbd-param=string
+             Add string as an nbdkit(1) command line parameter, either before or
+             after the plugin name (respectively).
 
      --noAutoDetect
              Disable block and file size auto-detection at startup.  If this flag
@@ -678,14 +733,15 @@ OPTIONS
              Configure the number of blocks of read ahead.  This determines how
              many blocks will be read into the block cache ahead of the last block
              read by the kernel when read ahead is active.  This option has no
-             effect if the block cache is disabled.  Default value is 4.
+             effect if the block cache is disabled.  Default value is 4 in FUSE
+             mode, zero in NBD mode.
 
      --readAheadTrigger=NUM
              Configure the number of blocks that must be read consecutively before
              the read ahead algorithm is triggered.  Once triggered, read ahead
              will continue as long as the kernel continues reading blocks sequen-
              tially.  This option has no effect if the block cache is disabled.
-             Default value is 2.
+             Default value is 2 in FUSE mode, zero in NBD mode.
 
      --readOnly
              Assume the filesystem is going to be mounted read-only, and return
@@ -697,6 +753,8 @@ OPTIONS
              Specify an AWS region.  This flag changes the default base URL to
              include the region name and automatically sets the --vhost flag,
              unless the --no-vhost flag is used.
+
+             The default region is us-east-1.
 
      --reset-mounted-flag
              Reset the 'already mounted' flag on the underlying S3 data store.
@@ -710,12 +768,15 @@ OPTIONS
              Specify the size (in bytes) of the backed file to be exported by the
              filesystem.  The size may have an optional suffix 'K' for kilobytes,
              'M' for megabytes, 'G' for gigabytes, 'T' for terabytes, 'E' for
-             exabytes, 'Z' for zettabytes, or 'Y' for yottabytes.  s3backer will
-             attempt to auto-detect the size of the backed file by reading block
-             number zero.  If this option is not specified, the auto-detected value
-             will be used.  If this option is specified but disagrees with the
-             auto-detected value, s3backer will exit with an error unless --force
-             is also given.
+             exabytes, 'Z' for zettabytes (if supported), or 'Y' for yottabytes (if
+             supported).  The total number of blocks must fit into 32 bits.  Suf-
+             fixes represent powers of two.
+
+             s3backer will attempt to auto-detect the size of the backed file by
+             reading block number zero.  If this option is not specified, the auto-
+             detected value will be used.  If this option is specified but dis-
+             agrees with the auto-detected value, s3backer will exit with an error
+             unless --force is also given.
 
      --sse=TYPE
              Enable server side encryption.  This adds the
@@ -832,9 +893,13 @@ OPTIONS
 FILES
      $HOME/.s3backer_passwd
              Contains Amazon S3 `accessID:accessKey' pairs.
+     /var/run/s3backer-nbd
+             Contains UNIX socket files used by nbd-client and nbdkit(1) when run-
+             ning in --nbd mode.  For security reasons this directory is only read-
+             able by root.
 
 SEE ALSO
-     curl(1), losetup(8), mount(8), umount(8), fusermount(8).
+     curl(1), losetup(8), mount(8), nbdkit(1), umount(8), fusermount(8).
 
      s3backer: FUSE-based single file backing store via Amazon S3,
      https://github.com/archiecobbs/s3backer.
@@ -851,6 +916,9 @@ SEE ALSO
      Google Search for `linux page cache',
      http://www.google.com/search?q=linux+page+cache.
 
+     Linux Block Layer Cache (bcache),
+     https://www.kernel.org/doc/Documentation/bcache.txt.
+
 BUGS
      Due to a design flaw in FUSE, an unmount of the s3backer filesystem will com-
      plete successfully before s3backer has finished writing back all dirty blocks.
@@ -864,12 +932,6 @@ BUGS
      blocks.  Therefore, the block size must be increased beyond the default 4K
      when very large filesystems (greater than 16 terabytes) are created.
 
-     s3backer should really be implemented as a device rather than a filesystem.
-     However, this would require writing a kernel module instead of a simple user-
-     space daemon, because Linux does not provide a user-space API for devices like
-     it does for filesystems with FUSE.  Implementing s3backer as a filesystem and
-     then using the loopback mount is a simple workaround.
-
      On Mac OS X, the kernel imposes its own timeout (600 seconds) on FUSE opera-
      tions, and automatically unmounts the filesystem when this limit is reached.
      This can happen when a combination of --maxRetryPause and/or --timeout set-
@@ -881,6 +943,8 @@ BUGS
      The default block size of 4k is non-optimal from a compression and cost per-
      spective.  Typically, users will want a larger value to maximize compression
      and minimize transaction costs, e.g., 1m.
+
+     When running under NBD, the stats file in not available.
 
 AUTHOR
      Archie L. Cobbs <archie.cobbs@gmail.com>
