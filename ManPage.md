@@ -565,6 +565,11 @@ OPTIONS
      -h --help
              Print a help message and exit.
 
+     --http11
+             Restrict to HTTP version 1.1.  There have been reports of errors
+             and/or reduced performance with some S3-compatible backends when
+             HTTP/2 is used.  This flag can be used to prevent HTTP/2 negotiation.
+
      --initialRetryPause=MILLIS
              Specify the initial pause time in milliseconds before the first retry
              attempt after failed HTTP operations.  Failures include network fail-
