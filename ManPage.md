@@ -203,13 +203,13 @@ DESCRIPTION
      On platforms with ndbkit(1), s3backer is also installed as an nbdkit(1) plug-
      in.
 
-     The --nbd flag causes s3backer to start up instances of nbdkit(1) and
-     nbd-client(1), thereby attaching the S3 volume to the specified device.
+     When using the NBD plugin, command line flags like --blockSize=SIZE should
+     instead be specified as plugin parameters like blockSize=SIZE; for boolean
+     flags, specify a value of true.  The bucket name (with optional subdirectory)
+     must also be specified with the bucket parameter.
 
-     To use the plugin directly, command line flags like --blockSize=SIZE should
-     instead as specified parameters like blockSize=SIZE; boolean flags should be
-     specified with the value true.  The bucket name (with optional subdirectory)
-     must be specified with the bucket parameter.
+     The --nbd flag causes s3backer to function as a wrapper process for managing
+     an NBD session; see below.
 
    Logging
      In normal operation s3backer will log via syslog(3).  When run with the -d or
@@ -446,8 +446,8 @@ OPTIONS
              ing them over the network.  This should result in less network traffic
              (in both directions) and lower storage costs.
 
-             The ALGORITHM is optional; currently, the default value (and the only
-             supported algorithm) is deflate.
+             The ALGORITHM is optional; currently, the default value is deflate.
+             Also supported is zstd.
 
              This flag only enables compression of newly written blocks; decompres-
              sion is always enabled and applied when appropriate.  Therefore, it is
@@ -683,11 +683,17 @@ OPTIONS
              This is probably a more logical and direct way to do things on systems
              that support NBD.
 
-             This flag causes s3backer to start nbdkit(1) and nbd-client(1) com-
-             mands that serve data on the specified NBD device.  Only --doubleDash
-             style flags are supported, with the exception of -f and -d; any other
-             flags (including any FUSE-specific flags) are disallowed.  The --nbd
-             flag may not appear in a --configFile file.
+             s3backer will start up appropriate instances of nbdkit(1) and
+             nbd-client(1) in order to attach the S3 volume to the specified
+             device.
+
+             When invoked in this mode, only --doubleDash style flags are sup-
+             ported, with the exception of -f and -d; any other flags (including
+             any FUSE-specific flags) are disallowed, and the --nbd flag may not
+             appear in a --configFile file.
+
+             To detach the S3 volume, just kill the s3backer process and it will
+             automatically disconnect the NBD client and shut down the NBD server.
 
      --nbd-flag=string
 
