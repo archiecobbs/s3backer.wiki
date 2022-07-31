@@ -6,7 +6,11 @@ NBD mode uses the [Network Block Device (NBD)](https://en.wikipedia.org/wiki/Net
 
 ### How Do I Use It?
 
-**Quick summary:** Add an `--nbd` flag to the command line and replace the mount point with a `/dev/nbdX` device file.
+**Quick summary:**
+
+  1. Add an `--nbd` flag to the command line and replace the mount point with a `/dev/nbdX` device file.
+  1. Create/mount your filesystem on `/dev/nbdX`.
+  1. When you're all done, unmount the filesystem and kill **s3backer** and it will clean up the NBD server it created.
 
 There's more info in the relevant sections of the man page:
 
@@ -49,7 +53,7 @@ OPTIONS
 
 Here is an example of how to set up Linux to automatically mount an **s3backer** filesystem using NBD at startup.
 
-First, create a file with your favorite **s3backer** options (but *without* the mount point and bucket name):
+First, create a file with your favorite **s3backer** options. *Do not* include the mount point and bucket name; This allows you to use this file in either FUSE or NBD mode.
 ```
 # /home/archie/etc/s3backer-options.conf
 # s3backer options
