@@ -8,7 +8,7 @@ NBD mode uses the [Network Block Device (NBD)](https://en.wikipedia.org/wiki/Net
 
 **Quick summary:** Add an `--nbd` flag to the command line and replace the mount point with a `/dev/nbdX` device file.
 
-There's more info int the relevant sections of the man page:
+There's more info in the relevant sections of the man page:
 
 ```
 SYNOPSIS
