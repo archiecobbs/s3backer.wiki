@@ -35,7 +35,7 @@ Also, consider leaving the block and/or MD5 caches disabled during filesystem in
 Examples of filesystem initialization commands:
 
   * **Reiser**: `mkreiserfs -f -b 4096 -s 513 ~/mnt-s3b/file`
-  * **ext4**: `mke2fs -t ext4 -E nodiscard -F ~/mnt-s3b/file`
+  * **ext4**: `mkfs.ext4 -E nodiscard -F ~/mnt-s3b/file`
   * **XFS**: `mkfs.xfs ~/mnt-s3b/file`
 
 To unmount your filesystem:
