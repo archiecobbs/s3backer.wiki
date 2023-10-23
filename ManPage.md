@@ -712,6 +712,10 @@ OPTIONS
              is given, then the block size defaults to 4096 and the --size flag is
              required.
 
+     --noCurlCache
+             Disable caching of cURL handles.  This flag will reduce performance;
+             it exists to help in certain debugging situations.
+
      --password=PASSWORD
              Supply the password for encryption and authentication as a command-
              line parameter.
