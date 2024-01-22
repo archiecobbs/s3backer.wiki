@@ -1,8 +1,10 @@
 ## NBD Mode
 
-In version 2.0.0 **NBD mode** was added to **s3backer** (Note: you should use version 2.0.2 or later to avoid bugs).
+In version 2.0.0 **NBD mode** was added to **s3backer** (Note: you should use the latest version to avoid bugs).
 
 NBD mode uses the [Network Block Device (NBD)](https://en.wikipedia.org/wiki/Network_block_device) function to provide a "disk" image as opposed to the [FUSE](https://en.wikipedia.org/wiki/Filesystem_in_Userspace) function. This is a more natural way for **s3backer** to work because it avoids the "extra hop" with FUSE requiring a loopback mount.
+
+NBD mode is only supported on Linux.
 
 ### How Do I Use It?
 
@@ -24,24 +26,28 @@ DESCRIPTION
      On platforms with ndbkit(1), s3backer is also installed as an nbdkit(1) plugin.
 
      When using the NBD plugin, command line flags like --blockSize=SIZE should instead be specified as plugin parameters like
-     blockSize=SIZE; for boolean flags, specify a value of true.  The bucket name (with optional subdirectory) must also be
-     specified with the bucket parameter.
+     blockSize=SIZE; for boolean flags, specify a value of true.  The bucket name (with optional subdirectory) must be specified
+     with the bucket parameter.
 
-     The --nbd flag causes s3backer to function as a wrapper process for managing an NBD session; see below.
+     To avoid conflicts with other nbdkit(1) flags, any s3backer flag can be specified with a s3b_ prefix, for example
+     s3b_force=true.
+
+     As an alternative to launching nbdkit(1) directly, the --nbd flag causes s3backer to function as a wrapper process for managing
+     an NBD session; see below.
 
 OPTIONS
 
-     --nbd   Create a Network Block Device (NBD) instead of a FUSE filesystem.  This is probably a more logical and direct way
-             to do things on systems that support NBD.
+     --nbd   Create a Network Block Device (NBD) instead of a FUSE filesystem.  This is probably a more logical and direct way to do
+             things on systems that support NBD.
 
              s3backer will start up appropriate instances of nbdkit(1) and nbd-client(1) in order to attach the S3 volume to the
              specified device.
 
              When invoked in this mode, only --doubleDash style flags are supported, with the exception of -f and -d; any other
-             flags (including any FUSE-specific flags) are disallowed, and the --nbd flag may not appear in a --configFile file.
+             flags (including any FUSE-specific flags) are disallowed.  The --nbd flag may not appear in a --configFile file.
 
-             To detach the S3 volume, just kill the s3backer process and it will automatically disconnect the NBD client and
-             shut down the NBD server.
+             To detach the S3 volume, just kill the s3backer process and it will automatically disconnect the NBD client and shut
+             down the NBD server.
 
      --nbd-flag=string
 
