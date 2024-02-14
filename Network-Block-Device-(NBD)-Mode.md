@@ -117,7 +117,6 @@ ProtectSystem=full
 ProtectHostname=true
 ProtectClock=true
 ProtectKernelTunables=true
-ProtectKernelModules=true
 ProtectKernelLogs=true
 ProtectControlGroups=true
 RestrictRealtime=true
