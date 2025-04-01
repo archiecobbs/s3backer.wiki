@@ -19,7 +19,7 @@ $ s3backer --readOnly s3backer-demo s3b.mnt
 s3backer: auto-detecting block size and total file size...
 s3backer: auto-detected block size=4k and total size=20m
 $ sudo mount -o ro,loop s3b.mnt/file demo.mnt
-$ cat demo.mnt/README
+$ cat demo.mnt/README.txt
 ```
 
 You will then be able to see the files in the demo filesystem.
