@@ -186,15 +186,23 @@ DESCRIPTION
 
    Simultaneous Mounts
      Although it functions over the network, the s3backer filesystem is not a dis-
-     tributed filesystem and does not support simultaneous read/write mounts.
-     (This is not something you would normally do with a hard-disk partition ei-
-     ther.)  As a safety measure, s3backer attempts to detect this situation using
-     an 'already mounted' flag in the data store, and will fail to start if it
-     does.
+     tributed virtual disk and does not support synchronization across multiple
+     mounts of the same data (that's not something you would normally do with a
+     real hard-disk partition either).  As a safety measure, s3backer attempts to
+     detect simultaneous mounts using an 'already mounted' flag in the data store,
+     and will fail to start if it does.
 
      This detection may produce a false positive if a former s3backer process was
      not shutdown cleanly; if so, the --reset-mounted-flag flag can be used to re-
-     set the 'already mounted' flag.  But see also BUGS below.
+     set the 'already mounted' flag (but see also BUGS below).
+
+     However, s3backer does include a "shared disk mode" for use with shared-disk
+     upper layer filesystems such as GFS2.  In this mode all caching is disabled
+     and simultaneous mounts are allowed through the use of a special mount token
+     value.  Use --sharedDiskMode to enable it.
+
+     Warning: this will fail horribly if used with normal filesystems.  Do not use
+     this mode unless you know what you are doing.
 
    Statistics File
      s3backer populates the filesystem with a human-readable statistics file.  Use
@@ -263,6 +271,10 @@ OPTIONS
 
              This option allows S3 credentials to be provided automatically via the
              specified IAM role to s3backer when running on an Amazon EC2 instance.
+
+     --accessEC2IAM-IMDSv2
+             Acquire S3 credentials for an Amazon EC2 instance using IMDSv2 instead
+             of IMDSv1.
 
      --authVersion=TYPE
              Specify how to authenticate requests. There are two supported authen-
@@ -778,12 +790,23 @@ OPTIONS
              The default region is us-east-1.
 
      --reset-mounted-flag
-             Reset the 'already mounted' flag on the underlying S3 data store.
+             Reset the 'already mounted' flag on the underlying S3 data store and
+             then exit.
 
              s3backer detects simultaneous mounts by checking a special flag.  If a
              previous invocation of s3backer was not shut down cleanly, the flag
-             may not have been cleared.  Running s3backer --erase will clear it
-             manually.  But see also BUGS below.
+             may not have been cleared.  Running s3backer --reset-mounted-flag will
+             clear it manually.  But see also BUGS below.
+
+     --sharedDiskMode
+             Enable shared disk mode for use with shared-disk upper layer filesys-
+             tems such as GFS2.  All caching will be disabled and simultaneous
+             mounts are allowed.  This flag is incompatible with all other flags
+             relating to the MD5 cache, the block cache, read-ahead, and
+             --listBlocks.
+
+             Warning: this will fail horribly if used with a normal filesystem.  Do
+             not use this mode unless you know what you are doing.
 
      --size=SIZE
              Specify the size (in bytes) of the backed file to be exported by the
