@@ -1,6 +1,6 @@
 The latest release of **s3backer** is available here:
 
-* [s3backer-2.1.4.tar.gz](https://s3.amazonaws.com/archie-public/s3backer/s3backer-2.1.4.tar.gz)
+* [s3backer-2.1.5.tar.gz](https://s3.amazonaws.com/archie-public/s3backer/s3backer-2.1.5.tar.gz)
 
 [Click here for change history](https://raw.githubusercontent.com/archiecobbs/s3backer/master/CHANGES).
 

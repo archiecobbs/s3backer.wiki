@@ -225,6 +225,13 @@ DESCRIPTION
      s3backer to function as a wrapper process for managing an NBD session; see be-
      low.
 
+     When running in NBD mode, no s3backer filesystem is created and therefore no
+     statistics file automatically appears.  You can use --statsFileMirror to spec-
+     ify a regular file for s3backer to periodically update instead.  Statistics
+     can be reset by removing the file, although because s3backer is also periodi-
+     cally regenerating the file there is a small race window during which such a
+     removal is ignored.
+
    Logging
      In normal operation s3backer will log via syslog(3).  When run with the -d or
      -f flags, s3backer will log to standard error.
@@ -839,7 +846,17 @@ OPTIONS
      --statsFilename=NAME
              Specify the name of the human-readable statistics file that appears in
              the s3backer filesystem.  A value of empty string disables the appear-
-             ance of this file.  Default is `stats'.
+             ance of this file.  Default is `stats'.  This setting is ignored in
+             NBD mode.
+
+     --statsFileMirror=PATH
+             Specify a file that should be periodically updated with a copy of the
+             statistics file.  This option is primarily intended for NBD mode but
+             works in FUSE mode as well.
+
+     --statsFileMirrorInterval=MILLIS
+             Specify the update interval for the stats file mirror.  Default value
+             is every 1000ms.  Ignored unless --statsFileMirror is specified.
 
      --storageClass=TYPE
              Specify storage class.
